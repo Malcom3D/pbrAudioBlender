@@ -434,7 +434,7 @@ class PBRAudioSceneProperties(PropertyGroup):
 
     process_limit: IntProperty(
         name="Process Limit",
-        description="Maximum number of concurrent process",
+        description="Maximum number of concurrent process/threads",
         default=cpu_count(logical=False)*4,
     )
 

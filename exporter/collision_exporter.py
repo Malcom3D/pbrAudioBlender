@@ -46,6 +46,7 @@ class CollisionExporter:
         system = {}
         system["collection"] = scene.pbraudio.collision_collection.name_full
         system["physical_core"] = cpu_count(logical=False)
+        system["process_limit"] = scene.pbraudio.process_limit
         system["sample_rate"] = scene.pbraudio.sample_rate
         system["bit_depth"] = scene.pbraudio.bit_depth.replace('BIT', '')
         system["file_format"] = scene.pbraudio.file_format

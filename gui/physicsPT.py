@@ -55,6 +55,7 @@ class PBRAUDIO_PT_Collision_panel(Panel):
                 valid_layout.label(text="Cache Invalid - full re-bake required", icon='ERROR')
         row_layout.enabled = not scene.pbraudio.shader_processing
 
+        layout.prop(scene.pbraudio, "process_limit", text="Process Limit", slider=True)
         layout.prop(scene.pbraudio, "collision_margin", text="Collision Margin", slider=True)
         layout.prop(scene.pbraudio, "samples_per_object", text="Samples per Object", slider=True)
         layout.prop(scene.pbraudio, "modal_modes", text="Modal Modes", slider=True)

@@ -19,6 +19,7 @@
 import bpy
 import json
 import hashlib
+from psutil import cpu_count
 from bpy.types import PropertyGroup
 from bpy.props import EnumProperty, IntProperty, BoolProperty, StringProperty, PointerProperty, FloatProperty
 
@@ -429,6 +430,12 @@ class PBRAudioSceneProperties(PropertyGroup):
         min=0.0,
         max=1.0,
         subtype='PERCENTAGE'
+    )
+
+    process_limit: IntProperty(
+        name="Process Limit",
+        description="Maximum number of concurrent process",
+        default=cpu_count(logical=False)*4,
     )
 
     cache_path: StringProperty(

@@ -585,8 +585,8 @@ ExternalProject_Add(
 ExternalProject_Add(
     idna
     PREFIX "blender"
-    URL    https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl
-    URL_HASH SHA256=ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c
+    URL    https://files.pythonhosted.org/packages/1a/b2/3b613e8a32f9de30d202ae40031f4946248eb716797a3ecb4fc9d9610ef5/idna-3.21-py3-none-any.whl
+    URL_HASH SHA256=387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7
     BUILD_ALWAYS OFF
     DOWNLOAD_DIR "${EXTERNAL_DOWNLOAD_DIR}"
     DOWNLOAD_NO_EXTRACT ON

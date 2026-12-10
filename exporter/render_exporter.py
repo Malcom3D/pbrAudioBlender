@@ -139,7 +139,7 @@ class RenderExporter:
             storage['blosc2_dparams_threads'] = self.scene.pbraudiostorage.blosc2_dparams_threads
         elif self.scene.pbraudiostorage.backend == 'zarr':
             storage['zarr_store_kwargs'] = self.scene.pbraudiostorage.zarr_store_kwargs
-        storage['klepto_storage'] = self.get_klepto_config(scene)
+        storage['klepto_storage'] = self.get_klepto_config(self.scene)
 
         return storage
 

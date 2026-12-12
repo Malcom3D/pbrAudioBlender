@@ -146,8 +146,8 @@ class PBRAudioRenderEngine(RenderEngine):
 
             self.report({'INFO'}, f"Rendered frame {frame_current}")
             return True
-        except:
-            self.report({'ERROR'}, f"Engine error: Process exited with code {process.exitcode}")
+        except Exception as e:
+            self.report({'ERROR'}, f"Engine error: render exited with {e}")
             return False
 
 #        process = acoustic_render(config_file, frame_current)

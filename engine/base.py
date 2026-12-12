@@ -137,7 +137,7 @@ class PBRAudioRenderEngine(RenderEngine):
                 # ToDo: IRs sequence correlation postprocessing
                 acoustic_engine.render()
                 if not config.system.output_format == 'AMBISONIC':
-                    acoustic_engine._ambisonic_post_process()
+                    acoustic_engine._renderer()
 
             # Update progress
             status_file = f"{output_dir}/render_progress"

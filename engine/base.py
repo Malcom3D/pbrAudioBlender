@@ -19,9 +19,8 @@
 import bpy
 import os
 import time
-import json
-import multiprocessing
-from functools import wraps
+#import multiprocessing
+#from functools import wraps
 from bpy.types import RenderEngine
 from mathutils import Matrix, Vector
 
@@ -34,47 +33,38 @@ from ..utils import frd_io, environment_json
 
 classes = []
 
-def run_async(func):
-    """Decorator to run function in background process"""
-    @wraps(func)
-    def wrapper(*args, **kwargs):
-        # Create process
-        process = multiprocessing.Process(
-            target=func,
-            args=args,
-            kwargs=kwargs
-        )
-        process.start()
+#def run_async(func):
+#    """Decorator to run function in background process"""
+#    @wraps(func)
+#    def wrapper(*args, **kwargs):
+#        # Create process
+#        process = multiprocessing.Process(
+#            target=func,
+#            args=args,
+#            kwargs=kwargs
+#        )
+#        process.start()
+#
+#        # Return process object for monitoring
+#        return process
+#
+#    return wrapper
 
-        # Return process object for monitoring
-        return process
-
-    return wrapper
-
-@run_async
-def acoustic_render(config_file: str, frame_current: int):
-    # Verify config integrity
-    should_stop = False
-    while not should_stop:
-        with open(config_file, 'r') as f:
-            cfg = json.load(f)
-            if frame_current == cfg['system']['current_frame']:
-                should_stop = False
-    del cfg
-    
-    entity_manager = EntityManager(config_file)
-    acoustic_engine = AcousticEngine(entity_manager)
-    acoustic_engine._compute_frame(frame_current)
-
-    # Post process at last frame
-    config = entity_manager.get('config')
-    if frame_current == config.system.end_frame:
-        # ToDo: IRs sequence correlation postprocessing
-        acoustic_engine.render()
-        if not config.system.output_format == 'AMBISONIC':
-            acoustic_engine._ambisonic_post_process()
-
-    return True
+#@run_async
+#def acoustic_render(config_file: str, frame_current: int):
+#    entity_manager = EntityManager(config_file)
+#    acoustic_engine = AcousticEngine(entity_manager)
+#    acoustic_engine._compute_frame(frame_current)
+#
+#    # Post process at last frame
+#    config = entity_manager.get('config')
+#    if frame_current == config.system.end_frame:
+#        # ToDo: IRs sequence correlation postprocessing
+#        acoustic_engine.render()
+#        if not config.system.output_format == 'AMBISONIC':
+#            acoustic_engine._ambisonic_post_process()
+#
+#    return True
 
 class PBRAudioRenderEngine(RenderEngine):
     """pbrAudio render engine implementation"""
@@ -106,21 +96,22 @@ class PBRAudioRenderEngine(RenderEngine):
     # When the render engine instance is destroy, this is called. Clean up any
     # render engine data here, for example stopping running render threads.
     def __del__(self):
-        self._cleanup_processes()
+        pass
+#        self._cleanup_processes()
     
-    def _cleanup_processes(self):
-        """Clean up any running processes"""
-        for process in self._render_processes:
-            if process.is_alive():
-                process.terminate()
-                process.join(timeout=5)
-        self._render_processes.clear()
+#    def _cleanup_processes(self):
+#        """Clean up any running processes"""
+#        for process in self._render_processes:
+#            if process.is_alive():
+#                process.terminate()
+#                process.join(timeout=5)
+#        self._render_processes.clear()
     
     def cancel_render(self):
         """Cancel any ongoing render"""
         self._cancel_render = True
         self._is_rendering = False
-        self._cleanup_processes()
+#        self._cleanup_processes()
     
     def _run_external_engine(self, config_file, output_dir, frame_start, frame_end, frame_current):
         """
@@ -132,41 +123,65 @@ class PBRAudioRenderEngine(RenderEngine):
         self.report({'INFO'}, f"Config: {config_file}")
         self.report({'INFO'}, f"Output: {output_dir}")
         self.report({'INFO'}, f"Frames: {frame_start}-{frame_end}")
-        print(f"acoustic_engine.compute({frame_current})")
+        print(f"acoustic_engine._compute_frame({frame_current})")
 
         # Start the acoustic render process
-        process = acoustic_render(config_file, frame_current)
-        self._render_processes.append(process)
-        
-        # Wait for process to complete with progress updates
-        status_file = f"{output_dir}/render_progress"
-        total_frames = frame_end - frame_start + 1
-        
-        # Poll for completion with progress updates
-        while process.is_alive():
-            if self._cancel_render:
-                process.terminate()
-                process.join(timeout=5)
-                self.report({'INFO'}, "Render cancelled")
-                return False
-            
+        try: 
+            entity_manager = EntityManager(config_file)
+            acoustic_engine = AcousticEngine(entity_manager)
+            acoustic_engine._compute_frame(frame_current)
+    
+            # Post process at last frame
+            config = entity_manager.get('config')
+            if frame_current == config.system.end_frame:
+                # ToDo: IRs sequence correlation postprocessing
+                acoustic_engine.render()
+                if not config.system.output_format == 'AMBISONIC':
+                    acoustic_engine._ambisonic_post_process()
+
             # Update progress
+            status_file = f"{output_dir}/render_progress"
             progress = (frame_current - frame_start + 1) / total_frames
             self.update_progress(progress)
-            
-            # Small sleep to prevent CPU hogging
-            time.sleep(0.1)
-        
-        # Check if process completed successfully
-        process.join()  # Clean up process
-        self._render_processes.remove(process)
-        
-        if process.exitcode == 0:
+
             self.report({'INFO'}, f"Rendered frame {frame_current}")
             return True
-        else:
+        except:
             self.report({'ERROR'}, f"Engine error: Process exited with code {process.exitcode}")
             return False
+
+#        process = acoustic_render(config_file, frame_current)
+#        self._render_processes.append(process)
+#        
+#        # Wait for process to complete with progress updates
+#        status_file = f"{output_dir}/render_progress"
+#        total_frames = frame_end - frame_start + 1
+#        
+#        # Poll for completion with progress updates
+#        while process.is_alive():
+#            if self._cancel_render:
+#                process.terminate()
+#                process.join(timeout=5)
+#                self.report({'INFO'}, "Render cancelled")
+#                return False
+#            
+#            # Update progress
+#            progress = (frame_current - frame_start + 1) / total_frames
+#            self.update_progress(progress)
+#            
+#            # Small sleep to prevent CPU hogging
+#            time.sleep(0.1)
+#        
+#        # Check if process completed successfully
+#        process.join(timeout=5)  # Clean up process
+#        self._render_processes.remove(process)
+#        
+#        if process.exitcode == 0:
+#            self.report({'INFO'}, f"Rendered frame {frame_current}")
+#            return True
+#        else:
+#            self.report({'ERROR'}, f"Engine error: Process exited with code {process.exitcode}")
+#            return False
 
     def _render_thread_func(self, depsgraph, scene, frame_start=None, frame_end=None, frame_current=None):
         """Main render thread function"""
@@ -347,61 +362,61 @@ class PBRAudioRenderEngine(RenderEngine):
         # or just show the acoustic domain and sources
         self.update(context.scene, depsgraph)
     
-    def view_draw(self, context, depsgraph):
-        """Draw in viewport"""
-        # Draw acoustic domain boundaries
-        for world in bpy.data.worlds:
-            if hasattr(world, 'pbraudio') and world.pbraudio.acoustic_domain:
-                domain = world.pbraudio.acoustic_domain
-                # Draw domain bounds (simplified)
-                self._draw_domain_bounds(domain)
-        
-        # Draw sound sources
-        for obj in bpy.data.objects:
-            if hasattr(obj, 'pbraudio') and obj.pbraudio.source:
-                self._draw_sound_source(obj)
-            
-            if hasattr(obj, 'pbraudio') and obj.pbraudio.output:
-                self._draw_sound_output(obj)
-            
-            if hasattr(obj, 'pbraudio') and obj.pbraudio.environment:
-                self._draw_environment(obj)
-    
-    def _draw_domain_bounds(self, domain_obj):
-        """Draw acoustic domain bounds in viewport"""
-        # This would use OpenGL to draw the domain bounds
-        # For now, it's a placeholder
-        pass
-    
-    def _draw_sound_source(self, source_obj):
-        """Draw sound source in viewport"""
-        # Draw source representation based on type
-        if source_obj.pbraudio.source_type == 'SPHERE':
-            # Draw sphere
-            pass
-        elif source_obj.pbraudio.source_type == 'PLANE':
-            # Draw plane
-            pass
-    
-    def _draw_sound_output(self, output_obj):
-        """Draw sound output in viewport"""
-        # Draw microphone/listener representation
-        pass
-    
-    def _draw_environment(self, env_obj):
-        """Draw environment sphere and boundaries"""
-        # Draw environment sphere and boundary points
-        pass
-    
-    # Preview rendering (simplified version for material preview)
-    def preview_render(self):
-        """Preview render for material preview"""
-        self.report({'INFO'}, "pbrAudio: Material preview rendering")
-        
-        # For material preview, we might render a simple frequency response
-        # or show material properties
-        
-        return {'FINISHED'}
+#    def view_draw(self, context, depsgraph):
+#        """Draw in viewport"""
+#        # Draw acoustic domain boundaries
+#        for world in bpy.data.worlds:
+#            if hasattr(world, 'pbraudio') and world.pbraudio.acoustic_domain:
+#                domain = world.pbraudio.acoustic_domain
+#                # Draw domain bounds (simplified)
+#                self._draw_domain_bounds(domain)
+#        
+#        # Draw sound sources
+#        for obj in bpy.data.objects:
+#            if hasattr(obj, 'pbraudio') and obj.pbraudio.source:
+#                self._draw_sound_source(obj)
+#            
+#            if hasattr(obj, 'pbraudio') and obj.pbraudio.output:
+#                self._draw_sound_output(obj)
+#            
+#            if hasattr(obj, 'pbraudio') and obj.pbraudio.environment:
+#                self._draw_environment(obj)
+#    
+#    def _draw_domain_bounds(self, domain_obj):
+#        """Draw acoustic domain bounds in viewport"""
+#        # This would use OpenGL to draw the domain bounds
+#        # For now, it's a placeholder
+#        pass
+#    
+#    def _draw_sound_source(self, source_obj):
+#        """Draw sound source in viewport"""
+#        # Draw source representation based on type
+#        if source_obj.pbraudio.source_type == 'SPHERE':
+#            # Draw sphere
+#            pass
+#        elif source_obj.pbraudio.source_type == 'PLANE':
+#            # Draw plane
+#            pass
+#    
+#    def _draw_sound_output(self, output_obj):
+#        """Draw sound output in viewport"""
+#        # Draw microphone/listener representation
+#        pass
+#    
+#    def _draw_environment(self, env_obj):
+#        """Draw environment sphere and boundaries"""
+#        # Draw environment sphere and boundary points
+#        pass
+#    
+#    # Preview rendering (simplified version for material preview)
+#    def preview_render(self):
+#        """Preview render for material preview"""
+#        self.report({'INFO'}, "pbrAudio: Material preview rendering")
+#        
+#        # For material preview, we might render a simple frequency response
+#        # or show material properties
+#        
+#        return {'FINISHED'}
     
     # Animation rendering support
     def render_frame(self, depsgraph):
@@ -412,31 +427,31 @@ class PBRAudioRenderEngine(RenderEngine):
         self.report({'INFO'}, f"pbrAudio: Rendering frame {frame}")
         self._render_thread_func(depsgraph, scene, frame, frame, frame)
     
-    def supports_save_buffers(self):
-        """Return whether the engine supports saving render buffers"""
-        return False
-    
-    def supports_glsl_shader(self, shader_type):
-        """Return whether the engine supports GLSL shaders"""
-        return False
-    
-    def get_result(self):
-        """Get render result"""
-        # For acoustic rendering, the result is audio files
-        # We might return a reference to the generated files
-        return None
-    
-    def get_image(self):
-        """Get rendered image (not applicable for audio)"""
-        return None
-    
-    def get_float_buffer(self):
-        """Get float buffer (not applicable for audio)"""
-        return None
-
-    def save_render_result(self, scene):
-        """Override to prevent Blender from saving image files"""
-        # Don't save any render result - we're an audio engine
-        return {'FINISHED'}
+#    def supports_save_buffers(self):
+#        """Return whether the engine supports saving render buffers"""
+#        return False
+#    
+#    def supports_glsl_shader(self, shader_type):
+#        """Return whether the engine supports GLSL shaders"""
+#        return False
+#    
+#    def get_result(self):
+#        """Get render result"""
+#        # For acoustic rendering, the result is audio files
+#        # We might return a reference to the generated files
+#        return None
+#    
+#    def get_image(self):
+#        """Get rendered image (not applicable for audio)"""
+#        return None
+#    
+#    def get_float_buffer(self):
+#        """Get float buffer (not applicable for audio)"""
+#        return None
+#
+#    def save_render_result(self, scene):
+#        """Override to prevent Blender from saving image files"""
+#        # Don't save any render result - we're an audio engine
+#        return {'FINISHED'}
 
 classes.append(PBRAudioRenderEngine)

@@ -141,7 +141,7 @@ class PBRAudioRenderEngine(RenderEngine):
 
             # Update progress
             status_file = f"{output_dir}/render_progress"
-            progress = (frame_current - frame_start + 1) / total_frames
+            progress = (frame_current - frame_start + 1) / config.system.total_frames
             self.update_progress(progress)
 
             self.report({'INFO'}, f"Rendered frame {frame_current}")

@@ -96,6 +96,7 @@ class RenderExporter:
             "subframes": 1,
             "total_frames": 1 + self.scene.frame_end - self.scene.frame_start,
             "start_frame": self.scene.frame_start,
+            "current_frame": self.scene.frame_current,
             "end_frame": self.scene.frame_end,
             "cache_path": self.root_path,
             "output_path": self.render_path,
@@ -150,7 +151,7 @@ class RenderExporter:
         klepto_storage['cached'] = scene.pbraudiostorage.klepto_cached
         klepto_storage['compress'] = scene.pbraudiostorage.klepto_compress
         klepto_storage['use_numba_packing'] = scene.pbraudiostorage.klepto_use_numba_packing
-        klepto_storage['numba_min_bytes'] = scene.pbraudiostorage.klepto_numba_min_bytes
+        klepto_storage['numba_min_bytes'] = 1 << scene.pbraudiostorage.klepto_numba_min_bytes
         klepto_storage['fsync'] = scene.pbraudiostorage.klepto_fsync
 
         return klepto_storage

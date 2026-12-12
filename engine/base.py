@@ -19,6 +19,7 @@
 import bpy
 import os
 import time
+import json
 import multiprocessing
 from functools import wraps
 from bpy.types import RenderEngine
@@ -52,6 +53,15 @@ def run_async(func):
 
 @run_async
 def acoustic_render(config_file: str, frame_current: int):
+    # Verify config integrity
+    should_stop = False
+    while not should_stop:
+        with open(config_file, 'r') as f:
+            cfg = json.load(f)
+            if frame_current == cfg['system']['current_frame']:
+                should_stop = False
+    del cfg
+    
     entity_manager = EntityManager(config_file)
     acoustic_engine = AcousticEngine(entity_manager)
     acoustic_engine._compute_frame(frame_current)

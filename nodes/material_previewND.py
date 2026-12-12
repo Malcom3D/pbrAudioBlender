@@ -268,7 +268,25 @@ class PBRAUDIO_OT_preview_material(Operator):
             }
 
         return dimensions
-    
+
+    def get_storage_config(self, scene):
+        """Get storage configuration"""
+        storage = {}
+        storage['chunk_size_samples'] = scene.pbraudiostorage.chunk_size_samples
+        storage['backend'] = scene.pbraudiostorage.backend
+        if scene.pbraudiostorage.backend == 'blosc2':
+            storage['root_path'] = f"{self.cache_path}/{scene.pbraudiostorage.root_path}"
+            storage['blosc2_codec'] = scene.pbraudiostorage.blosc2_codec
+            storage['blosc2_clevel'] = scene.pbraudiostorage.blosc2_clevel
+            storage['blosc2_filters'] = [item.filter_type for item in scene.pbraudiostorage_blosc2_filters]
+            storage['blosc2_cparams_threads'] = scene.pbraudiostorage.blosc2_cparams_threads
+            storage['blosc2_dparams_threads'] = scene.pbraudiostorage.blosc2_dparams_threads
+        elif scene.pbraudiostorage.backend == 'zarr':
+            storage['zarr_store_kwargs'] = scene.pbraudiostorage.zarr_store_kwargs
+        storage['klepto_storage'] = self.get_klepto_config(scene)
+
+        return storage
+
     def _create_config(self, node, shape_geo: ShapeGeometry, params: Dict, cache_path: str) -> str:
         """Create configuration JSON for Mesh2Modal"""
         config = {
@@ -279,6 +297,25 @@ class PBRAUDIO_OT_preview_material(Operator):
                 "fps": 120,
                 "fps_base": 1.0,
                 "subframes": 1
+            },
+            "storage": {
+            "chunk_size_samples": 65536,
+            "backend": "blosc2",
+            "root_path": f"{cache_path}/storage",
+            "blosc2_codec": "LZ4",
+            "blosc2_clevel": 1,
+            "blosc2_filters": [],
+            "blosc2_cparams_threads": 8,
+            "blosc2_dparams_threads": 16,
+            "klepto_storage": {
+              "root_path": f"{cache_path}/entity_store",
+              "archive_kind": "dir",
+              "cached": true,
+              "compress": true,
+              "use_numba_packing": true,
+              "numba_min_bytes": 65536,
+              "fsync": true
+             }
             },
             "objects": [{
                 "idx": 0,

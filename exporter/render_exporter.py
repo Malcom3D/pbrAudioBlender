@@ -114,6 +114,8 @@ class RenderExporter:
         if self.scene.pbraudio.output_format == 'SURROUND':
             system["surround_format"] = self.scene.pbraudio.surround_format
             system["enable_vog"] = self.scene.pbraudio.enable_vog
+        if self.scene.pbraudio.output_format == 'STEREO':
+            system["stereo_format"] = self.scene.pbraudio.surround_format
 
         # Frequency range
         if self.scene.pbraudiorender.enable_frequencies_range_set:

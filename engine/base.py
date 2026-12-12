@@ -64,11 +64,6 @@ def acoustic_render(config_file: str, frame_current: int):
         if not config.system.output_format == 'AMBISONIC':
             acoustic_engine._ambisonic_post_process()
 
-    # save_data
-    self.entity_manager.dump()      # delta flush
-    # Optional: shrink hot cache between frame
-    self.entity_manager._hot.clear()
-
     return True
 
 class PBRAudioRenderEngine(RenderEngine):

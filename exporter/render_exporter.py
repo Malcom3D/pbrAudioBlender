@@ -85,7 +85,6 @@ class RenderExporter:
     def get_system_config(self):
         """Get system configuration"""
         system = {
-            "collection": self.scene.pbraudio.collision_collection.name_full,
             "physical_core": cpu_count(logical=False),
             "process_limit": self.scene.pbraudio.process_limit,
             "output_format": self.scene.pbraudio.output_format,

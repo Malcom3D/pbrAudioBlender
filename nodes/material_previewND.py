@@ -310,11 +310,11 @@ class PBRAUDIO_OT_preview_material(Operator):
             "klepto_storage": {
               "root_path": f"{cache_path}/entity_store",
               "archive_kind": "dir",
-              "cached": true,
-              "compress": true,
-              "use_numba_packing": true,
+              "cached": True,
+              "compress": True,
+              "use_numba_packing": True,
               "numba_min_bytes": 65536,
-              "fsync": true
+              "fsync": True
              }
             },
             "objects": [{

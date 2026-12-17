@@ -71,6 +71,7 @@ class CollisionExporter:
         system["hi_res_face2face"] = scene.pbraudio.hi_res_face2face
         system["samples_per_face"] = scene.pbraudio.samples_per_face
         system["cache_path"] = self.export_path
+        system["modal_path"] = f"{self.export_path}/modal_lib"
 #        system["enable_proxy_synth"] = scene.pbraudio.enable_proxy_synth
         system["enable_proxy_synth"] = self.proxy_synth_status(scene.pbraudio.collision_collection)
         system["enable_noise_enhancement"] = scene.pbraudio.enable_noise_enhancement
@@ -492,6 +493,7 @@ class CollisionExporter:
         hash_input.append(str(obj.pbraudio.ground))
         hash_input.append(str(obj.pbraudio.proxy))
         hash_input.append(str(obj.pbraudio.proxy_type))
+        hash_input.append(str(obj.pbraudio.resonance_modes))
 
         # Create hash
         hash_str = json.dumps(hash_input, sort_keys=True)

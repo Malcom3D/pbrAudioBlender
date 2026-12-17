@@ -71,10 +71,16 @@ class RenderExporter:
         self.cache_path = self.scene.pbraudio.cache_path
         if self.cache_path.startswith('//'):
             self.cache_path = bpy.path.abspath(self.cache_path)
-        
         os.makedirs(self.cache_path, exist_ok=True)
+
+        """Setup AcousticDomain cache directories"""
         self.root_path = os.path.join(self.cache_path, "AcousticDomain")
         os.makedirs(self.root_path, exist_ok=True)
+
+        """Setup modal lib directories"""
+        self.modal_path = os.path.join(self.cache_path, "modal_lib")
+        os.makedirs(self.modal_path, exist_ok=True)
+
         """Setup render output directories"""
         self.render_path = self.scene.pbraudio.output_path
         if self.render_path.startswith('//'):
@@ -108,9 +114,10 @@ class RenderExporter:
             "current_frame": self.scene.frame_current,
             "end_frame": self.scene.frame_end,
             "cache_path": self.root_path,
+            "modal_path": self.modal_path,
             "output_path": self.render_path,
             "render_path": self.render_path,
-            "enable_noise_enhancement": self.scene.pbraudio.enable_noise_enhancement,
+            "modal_modes": self.scene.pbraudio.modal_modes,
             "number_of_rays": self.scene.pbraudiorender.number_of_rays,
             "direction_seed": self.scene.pbraudiorender.direction_seed,
             "bands_per_octave": self.scene.pbraudiorender.bands_per_octave,
@@ -1015,6 +1022,7 @@ class RenderExporter:
         hash_input.append(str(obj.pbraudio.ground))
         hash_input.append(str(obj.pbraudio.proxy))
         hash_input.append(str(obj.pbraudio.proxy_type))
+        hash_input.append(str(obj.pbraudio.resonance_modes))
 
         # Create hash
         hash_str = json.dumps(hash_input, sort_keys=True)

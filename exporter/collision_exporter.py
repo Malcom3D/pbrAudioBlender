@@ -32,6 +32,14 @@ from .particles_exporter import ParticlesExporter
 
 from ..utils import frd_io
 
+def remove_key(d, target):
+    """Recursively remove a key from a nested dictionary"""
+    for key in list(d):  # Copy keys so deletion is safe
+        if key == target:
+            del d[key]
+        elif isinstance(d[key], dict):
+            remove_key(d[key], target)
+
 class CollisionExporter:
     def __init__(self, scene: bpy.types.Scene, decimals: int = 18):
         np.set_printoptions(precision=decimals, floatmode='fixed', threshold=np.inf)
@@ -268,6 +276,7 @@ class CollisionExporter:
             acoustic_shader['low_frequency'] = 5.0
             acoustic_shader['high_frequency'] = self.config["system"]["sample_rate"]/2
                     
+        remove_key(acoustic_shader, "type")
         return acoustic_shader
 
     def _compute_failure_stress(self, young_modulus: float, poisson_ratio: float, roughness: float = None):
@@ -449,19 +458,35 @@ class CollisionExporter:
 
     def compute_object_hash(self, obj):
         """Compute a unique hash of the object"""
+        scene = bpy.context.scene
         hash_input = []
 
         # Include object name
         hash_input.append(obj.name)
 
         # Include relative object shape geometry
-        abs_pose = self.export_pose(obj, 1)
-        abs_geom = self.export_frame(obj, 1)
-        rel_geom = abs_geom['vertices'] - np.round(abs_pose['location'], self.decimals)
-        hash_input.append(rel_geom.tolist())
-    
+        current_frame = scene.frame_current
+        scene.frame_set(1)
+        # Get evaluated object (for modifiers and animation)
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        eval_obj = obj.evaluated_get(depsgraph)
+        mesh = eval_obj.to_mesh()
+
+        verts_local = np.zeros((len(mesh.vertices), 3), dtype=np.float32)
+        for i, vert in enumerate(mesh.vertices):
+            co = vert.co
+            verts_local[i] = [co.x * self.scale_factor, co.y * self.scale_factor, co.z * self.scale_factor]
+
+        eval_obj.to_mesh_clear()
+        scene.frame_set(current_frame)
+
+        hash_input.append(verts_local.tolist())
+ 
         # Include acoustic shader
-        hash_input.append(self.get_acoustic_properties_from_material(obj))
+        acoustic_shader = self.get_acoustic_properties_from_material(obj)
+        # remove collision specific properties from acoustic shader
+        remove_key(acoustic_shader, "failure_stress")
+        hash_input.append(acoustic_shader)
 
         # Include pbrAudio properties that affect hash
         hash_input.append(str(obj.pbraudio.ground))

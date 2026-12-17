@@ -18,6 +18,7 @@
 
 import bpy
 import bmesh
+import hashlib
 import numpy as np
 import trimesh
 import os
@@ -986,7 +987,8 @@ class RenderExporter:
         depsgraph = bpy.context.evaluated_depsgraph_get()
         mesh_data = self.export_mesh_frame(obj, depsgraph)
         pose_data = self.export_mesh_pose(obj, 1, 1)
-        hash_input.append(mesh_data['verices'] - pose_data['location'])
+        rel_geom = mesh_data['verices'] - pose_data['locations']
+        hash_input.append(rel_geom.tolist())
         self.scene.frame_set(current_frame)
 
         # Include acoustic shader

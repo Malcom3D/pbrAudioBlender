@@ -457,7 +457,8 @@ class CollisionExporter:
         # Include relative object shape geometry
         abs_pose = self.export_pose(obj, 1)
         abs_geom = self.export_frame(obj, 1)
-        hash_input.append(abs_geom['vertices'] - np.round(abs_pose['location'], self.decimals))
+        rel_geom = abs_geom['vertices'] - np.round(abs_pose['location'], self.decimals)
+        hash_input.append(rel_geom.tolist())
     
         # Include acoustic shader
         hash_input.append(self.get_acoustic_properties_from_material(obj))

@@ -18,8 +18,9 @@
 
 import os
 import sys
-import json
 import bpy
+import json
+import hashlib
 import numpy as np
 import trimesh
 from mathutils import Matrix
@@ -445,7 +446,31 @@ class CollisionExporter:
             if name == self.not_valid[nv_idx]:
                 to_be_added = False
         return to_be_added
+
+    def compute_object_hash(self, obj):
+        """Compute a unique hash of the object"""
+        hash_input = []
+
+        # Include object name
+        hash_input.append(obj.name)
+
+        # Include relative object shape geometry
+        abs_pose = self.export_pose(obj, 1)
+        abs_geom = self.export_frame(obj, 1)
+        hash_input.append(abs_geom['vertices'] - np.round(abs_pose['location'], self.decimals))
     
+        # Include acoustic shader
+        hash_input.append(self.get_acoustic_properties_from_material(obj))
+
+        # Include pbrAudio properties that affect hash
+        hash_input.append(str(obj.pbraudio.ground))
+        hash_input.append(str(obj.pbraudio.proxy))
+        hash_input.append(str(obj.pbraudio.proxy_type))
+
+        # Create hash
+        hash_str = json.dumps(hash_input, sort_keys=True)
+        return hashlib.sha256(hash_str.encode()).hexdigest()
+
     def export_animation(self, obj, start_frame=None, end_frame=None):
         """Export animation sequence"""
 
@@ -488,6 +513,7 @@ class CollisionExporter:
         object = {}
         object["idx"] = self.obj_idx
         object["name"] = name
+        object["hash"] = self.compute_object_hash(obj)
         object["obj_path"] = f"{self.export_path}/data/{name}"
         object["pose_path"] = f"{self.export_path}/data/pose"
         object["proxy_type"] = False

@@ -157,7 +157,6 @@ class RenderExporter:
         klepto_storage['fsync'] = scene.pbraudiostorage.klepto_fsync
 
         return klepto_storage
-
     
     def get_domain_config(self):
         """Get acoustic domain configuration"""
@@ -770,13 +769,9 @@ class RenderExporter:
         
         # Save pose data
         if is_static:
-            np.savez_compressed(pose_file, 
-                               location=pose_data['locations'][0], 
-                               rotation=pose_data['rotations'][0])
+            np.savez_compressed(pose_file, location=pose_data['locations'][0], rotation=pose_data['rotations'][0])
         else:
-            np.savez_compressed(pose_file, 
-                               location=pose_data['locations'], 
-                               rotation=pose_data['rotations'])
+            np.savez_compressed(pose_file, location=pose_data['locations'], rotation=pose_data['rotations'])
         
         # Export mesh frames
         self.export_mesh_frames(obj, start_frame, end_frame, obj_dir, name, is_static)
@@ -977,12 +972,41 @@ class RenderExporter:
             print(f'{name} mesh at frame {self.scene.frame_start} do not need fixing')
         
         return is_valid
+
+    def compute_object_hash(self, obj):
+        """Compute a unique hash of the object"""
+        hash_input = []
+
+        # Include object name
+        hash_input.append(obj.name)
+
+        # Include relative object shape geometry
+        current_frame = self.scene.frame_current
+        self.scene.frame_set(1)
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        mesh_data = self.export_mesh_frame(obj, depsgraph)
+        pose_data = self.export_mesh_pose(obj, 1, 1)
+        hash_input.append(mesh_data['verices'] - pose_data['location'])
+        self.scene.frame_set(current_frame)
+
+        # Include acoustic shader
+        hash_input.append(self.get_acoustic_properties_from_material(obj))
+
+        # Include pbrAudio properties that affect hash
+        hash_input.append(str(obj.pbraudio.ground))
+        hash_input.append(str(obj.pbraudio.proxy))
+        hash_input.append(str(obj.pbraudio.proxy_type))
+
+        # Create hash
+        hash_str = json.dumps(hash_input, sort_keys=True)
+        return hashlib.sha256(hash_str.encode()).hexdigest()
     
     def create_mesh_config(self, obj, name, is_static, pose_data):
         """Create mesh object configuration"""
         obj_config = {
             "idx": self.obj_idx,
             "name": name,
+            "hash": self.compute_object_hash(obj)
             "obj_path": os.path.join(self.root_path, "data", name),
             "pose_path": os.path.join(self.root_path, "data", "pose"),
             "static": is_static,

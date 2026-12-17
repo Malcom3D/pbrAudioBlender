@@ -123,6 +123,13 @@ class PBRAudioObjectProperties(PropertyGroup):
         if obj and obj.pbraudio.environment:
             # Import the update function
             update_boundary_count(obj, obj.pbraudio.environment_channels)
+
+    """Unique object hash"""
+    hash: StringProperty(
+        name="hash",
+        description="Unique object hash",
+        default='',
+    )
             
     """pbrAudio Material nodetree"""
     nodetree: PointerProperty(

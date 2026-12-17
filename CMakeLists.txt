@@ -143,8 +143,8 @@ ExternalProject_Add(
 ExternalProject_Add(
     trimesh
     PREFIX "blender"
-    URL    https://files.pythonhosted.org/packages/65/6a/b762dba087a749a45db73b0dde30c00661f9181dbe3ca4cba1cab28fcdae/trimesh-5.2.2-py3-none-any.whl
-    URL_HASH SHA256=579ab2cf8e4eef32d15b2915843f16dac87c8142530c833309c28c3e54dee7c9
+    URL    https://files.pythonhosted.org/packages/ba/d3/d63f4c5f659f873ae726cfb98638f85264ab1c6f54c45e984dc5172e1129/trimesh-5.2.5-py3-none-any.whl
+    URL_HASH SHA256=4e0bc8cfa393a2367d3a08a442f9f41e2de36537cb9f258ce7d7cba2d523f503
     BUILD_ALWAYS OFF
     DOWNLOAD_DIR "${EXTERNAL_DOWNLOAD_DIR}"
     DOWNLOAD_NO_EXTRACT ON
@@ -208,8 +208,8 @@ ExternalProject_Add(
 ExternalProject_Add(
     urllib3
     PREFIX "blender"
-    URL    https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl
-    URL_HASH SHA256=0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3
+    URL    https://files.pythonhosted.org/packages/2a/6c/4df62db7d535c9b55abf7dfc92f86f15234eb82f7f45ce9ffc2be9f70743/urllib3-2.8.1-py3-none-any.whl
+    URL_HASH SHA256=12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435
     BUILD_ALWAYS OFF
     DOWNLOAD_DIR "${EXTERNAL_DOWNLOAD_DIR}"
     DOWNLOAD_NO_EXTRACT ON
@@ -585,8 +585,8 @@ ExternalProject_Add(
 ExternalProject_Add(
     idna
     PREFIX "blender"
-    URL    https://files.pythonhosted.org/packages/1a/b2/3b613e8a32f9de30d202ae40031f4946248eb716797a3ecb4fc9d9610ef5/idna-3.21-py3-none-any.whl
-    URL_HASH SHA256=387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7
+    URL    https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl
+    URL_HASH SHA256=31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4
     BUILD_ALWAYS OFF
     DOWNLOAD_DIR "${EXTERNAL_DOWNLOAD_DIR}"
     DOWNLOAD_NO_EXTRACT ON
@@ -715,8 +715,8 @@ ExternalProject_Add(
 ExternalProject_Add(
     markdown-it-py
     PREFIX "blender"
-    URL    https://files.pythonhosted.org/packages/c9/31/5f0ac2f1a1c67423c995c731a11cd4ad05d081a2be969d74f868bdb9cc70/markdown_it_py-4.3.0-py3-none-any.whl
-    URL_HASH SHA256=7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa
+    URL    https://files.pythonhosted.org/packages/18/9e/fe8e0e95757f448e97099819bdfcd0efeea28b85abb4944c13fa9165fe16/markdown_it_py-4.4.0-py3-none-any.whl
+    URL_HASH SHA256=54aabf22be5c222fb6267aa11bed4c616658c7cee1ba0dc9bd87a1e3258395ad
     BUILD_ALWAYS OFF
     DOWNLOAD_DIR "${EXTERNAL_DOWNLOAD_DIR}"
     DOWNLOAD_NO_EXTRACT ON
@@ -819,8 +819,8 @@ ExternalProject_Add(
 ExternalProject_Add(
     yaml
     PREFIX "blender"
-    URL    https://files.pythonhosted.org/packages/9d/3e/c1c307b6c03e4ea7d86f166f14920ead07aecc35e88d873814d12aa2da66/pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
-    URL_HASH SHA256=622aa875fa6533f25fedcffe23079357d65a690d462200afed5d8e9d0e01ebee
+    URL    https://files.pythonhosted.org/packages/02/96/cfa22457b87f4b6a549489b26e63c541e578086e8feb5e0c7e459aa64c56/pyyaml-6.0.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+    URL_HASH SHA256=de71486f7196b2a0300b1df9688baefd98f4795ef18d9b67d0b284a62bec6fae
     BUILD_ALWAYS OFF
     DOWNLOAD_DIR "${EXTERNAL_DOWNLOAD_DIR}"
     DOWNLOAD_NO_EXTRACT ON

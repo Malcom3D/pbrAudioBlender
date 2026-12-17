@@ -1006,7 +1006,7 @@ class RenderExporter:
         obj_config = {
             "idx": self.obj_idx,
             "name": name,
-            "hash": self.compute_object_hash(obj)
+            "hash": self.compute_object_hash(obj),
             "obj_path": os.path.join(self.root_path, "data", name),
             "pose_path": os.path.join(self.root_path, "data", "pose"),
             "static": is_static,

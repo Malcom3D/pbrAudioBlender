@@ -268,7 +268,9 @@ class PBRAUDIO_OT_bake(Operator):
                 scene.pbraudio.collision_collection['bake'] = False
                 return {'CANCELLED'}
         for obj in scene.pbraudio.collision_collection.objects:
-            object.pbraudio.add_object_source(object=obj, hash=obj.pbraudio.hash)
+            for child in obj.children:
+                if not hasattr(child, 'pbraudio') or not child.pbraudio.source_type == 'OBJECT' or not child.pbraudio.hash == obj.pbraudio.hash:
+                    bpy.ops.object.pbraudio.add_object_source(object=obj, hash=obj.pbraudio.hash)
         return {'FINISHED'}
 
 classes.append(PBRAUDIO_OT_bake)

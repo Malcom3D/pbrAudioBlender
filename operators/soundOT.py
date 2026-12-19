@@ -27,6 +27,18 @@ from ..utils.common import update_boundary_positions, get_acoustic_domain_bounds
 
 classes = []
 
+class PBRAUDIO_OT_add_object_source(Operator, AddObjectHelper):
+    """Add a mesh object sound synthesized source"""
+    bl_idname = "object.pbraudio_add_object_source"
+    bl_label = "Object Source"
+    bl_description = "Add a mesh object sound source"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    def execute(self, context):
+        pass
+
+classes.append(PBRAUDIO_OT_add_object_source)
+
 class PBRAUDIO_OT_add_spherical_source(Operator, AddObjectHelper):
     """Add a spherical sound source"""
     bl_idname = "object.pbraudio_add_spherical_source"

@@ -20,7 +20,6 @@ import os
 import sys
 import bpy
 import json
-import hashlib
 import numpy as np
 import trimesh
 from mathutils import Matrix
@@ -31,14 +30,7 @@ from psutil import cpu_count
 from .particles_exporter import ParticlesExporter
 
 from ..utils import frd_io
-
-def remove_key(d, target):
-    """Recursively remove a key from a nested dictionary"""
-    for key in list(d):  # Copy keys so deletion is safe
-        if key == target:
-            del d[key]
-        elif isinstance(d[key], dict):
-            remove_key(d[key], target)
+from ..utils.common import remove_key
 
 class CollisionExporter:
     def __init__(self, scene: bpy.types.Scene, decimals: int = 18):
@@ -457,48 +449,6 @@ class CollisionExporter:
                 to_be_added = False
         return to_be_added
 
-    def compute_object_hash(self, obj):
-        """Compute a unique hash of the object"""
-        scene = bpy.context.scene
-        hash_input = []
-
-        # Include object name
-        hash_input.append(obj.name)
-
-        # Include relative object shape geometry
-        current_frame = scene.frame_current
-        scene.frame_set(1)
-        # Get evaluated object (for modifiers and animation)
-        depsgraph = bpy.context.evaluated_depsgraph_get()
-        eval_obj = obj.evaluated_get(depsgraph)
-        mesh = eval_obj.to_mesh()
-
-        verts_local = np.zeros((len(mesh.vertices), 3), dtype=np.float32)
-        for i, vert in enumerate(mesh.vertices):
-            co = vert.co
-            verts_local[i] = [co.x * self.scale_factor, co.y * self.scale_factor, co.z * self.scale_factor]
-
-        eval_obj.to_mesh_clear()
-        scene.frame_set(current_frame)
-
-        hash_input.append(verts_local.tolist())
- 
-        # Include acoustic shader
-        acoustic_shader = self.get_acoustic_properties_from_material(obj)
-        # remove collision specific properties from acoustic shader
-        remove_key(acoustic_shader, "failure_stress")
-        hash_input.append(acoustic_shader)
-
-        # Include pbrAudio properties that affect hash
-        hash_input.append(str(obj.pbraudio.ground))
-        hash_input.append(str(obj.pbraudio.proxy))
-        hash_input.append(str(obj.pbraudio.proxy_type))
-        hash_input.append(str(obj.pbraudio.resonance_modes))
-
-        # Create hash
-        hash_str = json.dumps(hash_input, sort_keys=True)
-        return hashlib.sha256(hash_str.encode()).hexdigest()
-
     def export_animation(self, obj, start_frame=None, end_frame=None):
         """Export animation sequence"""
 
@@ -541,7 +491,7 @@ class CollisionExporter:
         object = {}
         object["idx"] = self.obj_idx
         object["name"] = name
-        object["hash"] = self.compute_object_hash(obj)
+        object["hash"] = obj.pbraudio.hash
         object["obj_path"] = f"{self.export_path}/data/{name}"
         object["pose_path"] = f"{self.export_path}/data/pose"
         object["proxy_type"] = False

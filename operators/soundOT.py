@@ -19,8 +19,8 @@
 import bpy
 import math
 import mathutils
-from bpy.types import Operator
-from bpy.props import FloatProperty, IntProperty, StringProperty, EnumProperty
+from bpy.types import Operator, Object
+from bpy.props import FloatProperty, IntProperty, StringProperty, EnumProperty, PointerProperty
 from bpy_extras.object_utils import AddObjectHelper
 
 from ..utils.common import update_boundary_positions, get_acoustic_domain_bounds, is_point_inside_domain, create_boundary_empties
@@ -34,8 +34,60 @@ class PBRAUDIO_OT_add_object_source(Operator, AddObjectHelper):
     bl_description = "Add a mesh object sound source"
     bl_options = {'REGISTER', 'UNDO'}
 
+    hash: StringProperty(
+        name="hash",
+        description="Unique object hash",
+        default='',
+    )
+
+    object: PointerProperty(
+        name="Mesh Object Source",
+        type=bpy.types.Object,
+    )
+
     def execute(self, context):
-        pass
+        obj = self.object
+        world_matrix = obj.matrix_world.copy()
+        empty = bpy.data.objects.new("ObjectSource_" + obj.name, None)
+        empty.matrix_world = world_matrix
+        empty.parent = obj
+        empty.matrix_world = obj.matrix_world.copy()
+        empty.empty_display_type = 'PLAIN_AXES'
+
+        # Link to collection
+        context.collection.objects.link(empty)
+
+        # Add pbrAudio properties
+        if not hasattr(empty, 'pbraudio'):
+            bpy.ops.object.pbraudio_add_properties()
+
+        # Configure as mesh object source
+        empty.pbraudio.source = True
+        empty.pbraudio.source_type = 'OBJECT'
+        empty.pbraudio.hash = self.hash
+        empty.show_axis = True
+
+        # Create new pbrAudio node tree
+        nodetree = bpy.data.node_groups.new(self.name, 'AcousticNodeTree')
+        nodetree.pbraudio_type = 'SOUND'
+
+        # Set up default nodes
+        output_node = nodetree.nodes.new('SoundOutputNode')
+        output_node.location = (300, 0)
+
+        # Link to active object if available
+        if context.active_object and context.active_object.pbraudio:
+            context.active_object.pbraudio.nodetree = nodetree
+
+        # Set the node tree as active in the node editor
+        for area in context.screen.areas:
+            if area.type == 'NODE_EDITOR':
+                for space in area.spaces:
+                    if space.type == 'NODE_EDITOR':
+                        space.node_tree = nodetree
+                        break
+        self.report({'INFO'}, f"Added object source to {obj.name}")
+        return {'FINISHED'}
 
 classes.append(PBRAUDIO_OT_add_object_source)
 

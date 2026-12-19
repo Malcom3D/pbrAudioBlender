@@ -267,6 +267,8 @@ class PBRAUDIO_OT_bake(Operator):
                 scene.pbraudio.shader_processing = False
                 scene.pbraudio.collision_collection['bake'] = False
                 return {'CANCELLED'}
+        for obj in scene.pbraudio.collision_collection.objects:
+            object.pbraudio.add_object_source(object=obj, hash=obj.pbraudio.hash)
         return {'FINISHED'}
 
 classes.append(PBRAUDIO_OT_bake)
@@ -468,7 +470,6 @@ class PBRAUDIO_OT_physics(Operator):
                         scene.pbraudio.collision_collection['physics'] = True
                         self.report({'ERROR'}, f"Failed to start physics processing: {str(e)}")
                         return {'CANCELLED'}
-
         return {'FINISHED'}
 
 classes.append(PBRAUDIO_OT_physics)

@@ -110,7 +110,9 @@ class PBRAUDIO_PT_data_panel(Panel):
         if object.pbraudio.source:
             # Object is a Sound Source
             layout.label(text="Source Settings:", icon='SPEAKER')
-            layout.prop(object.pbraudio, "source_type")
+            row = layout.row()
+            row.prop(object.pbraudio, "source_type")
+            row.enabled = object.pbraudio in ['SPHERE', 'PLANE']
             if object.pbraudio.source_type == 'SPHERE':
                 layout.prop(object.pbraudio, "source_sphere_size")
 #                bpy.ops.object.pbraudio_resize_source(size=object.pbraudio.source_sphere_size)
@@ -130,6 +132,9 @@ class PBRAUDIO_PT_data_panel(Panel):
             # Object is a World Environment
 #            box = layout.box()
 #            box.label(text="Environment Settings:", icon='WORLD')
+            row = layout.row()
+            row.prop(object.pbraudio, "source_type")
+            row.enabled = False
             layout.label(text="Environment Settings:", icon='ORIENTATION_GIMBAL')
             
 #            # Environment properties

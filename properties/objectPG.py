@@ -257,6 +257,10 @@ class PBRAudioObjectProperties(PropertyGroup):
         items=[
             ('SPHERE', "Spheric", "Spheric wave sound source"),
             ('PLANE', "Plane", "Plane wave sound source"),
+            ('OBJECT', "Object", "Mesh object sound source"),
+            ('FRACTURE', "Fracture", "Fracture sound source"),
+            ('PARTICLES', "Particels", "Particles sound source"),
+            ('ENVIRONMENT', "Environment", "Environment sound source"),
         ],
         default='SPHERE',
         options={'ANIMATABLE'}

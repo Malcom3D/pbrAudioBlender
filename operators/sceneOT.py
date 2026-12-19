@@ -270,7 +270,7 @@ class PBRAUDIO_OT_bake(Operator):
         for obj in scene.pbraudio.collision_collection.objects:
             for child in obj.children:
                 if not hasattr(child, 'pbraudio') or not child.pbraudio.source_type == 'OBJECT' or not child.pbraudio.hash == obj.pbraudio.hash:
-                    bpy.ops.object.pbraudio.add_object_source(object=obj, hash=obj.pbraudio.hash)
+                    bpy.ops.object.pbraudio.add_object_source(object_name=obj.name)
         return {'FINISHED'}
 
 classes.append(PBRAUDIO_OT_bake)

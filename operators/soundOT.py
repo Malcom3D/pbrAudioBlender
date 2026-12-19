@@ -34,19 +34,19 @@ class PBRAUDIO_OT_add_object_source(Operator, AddObjectHelper):
     bl_description = "Add a mesh object sound source"
     bl_options = {'REGISTER', 'UNDO'}
 
-    hash: StringProperty(
-        name="hash",
-        description="Unique object hash",
+    object_name: StringProperty(
+        name="Mesh Object Source",
+        description="Name of the mesh object to use as a source",
         default='',
     )
 
-    object: PointerProperty(
-        name="Mesh Object Source",
-        type=bpy.types.Object,
-    )
-
     def execute(self, context):
-        obj = self.object
+        obj = bpy.data.objects.get(self.object_name) or context.active_object
+
+        if obj is None:
+            self.report({'ERROR'}, "No valid mesh object selected")
+            return {'CANCELLED'}
+
         world_matrix = obj.matrix_world.copy()
         empty = bpy.data.objects.new("ObjectSource_" + obj.name, None)
         empty.matrix_world = world_matrix
@@ -64,7 +64,7 @@ class PBRAUDIO_OT_add_object_source(Operator, AddObjectHelper):
         # Configure as mesh object source
         empty.pbraudio.source = True
         empty.pbraudio.source_type = 'OBJECT'
-        empty.pbraudio.hash = self.hash
+        empty.pbraudio.hash = obj.hash
         empty.show_axis = True
 
         # Create new pbrAudio node tree

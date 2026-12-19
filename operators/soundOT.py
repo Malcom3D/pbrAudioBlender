@@ -41,7 +41,7 @@ class PBRAUDIO_OT_add_object_source(Operator, AddObjectHelper):
     )
 
     def execute(self, context):
-        obj = bpy.data.objects.get(self.object_name) or context.active_object
+        obj = bpy.data.objects.get(self.object_name)
 
         if obj is None:
             self.report({'ERROR'}, "No valid mesh object selected")
@@ -64,7 +64,7 @@ class PBRAUDIO_OT_add_object_source(Operator, AddObjectHelper):
         # Configure as mesh object source
         empty.pbraudio.source = True
         empty.pbraudio.source_type = 'OBJECT'
-        empty.pbraudio.hash = obj.hash
+        empty.pbraudio.hash = obj.pbraudio.hash
         empty.show_axis = True
 
         # Create new pbrAudio node tree

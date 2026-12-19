@@ -267,10 +267,13 @@ class PBRAUDIO_OT_bake(Operator):
                 scene.pbraudio.shader_processing = False
                 scene.pbraudio.collision_collection['bake'] = False
                 return {'CANCELLED'}
-        for obj in scene.pbraudio.collision_collection.objects:
-            for child in obj.children:
-                if not hasattr(child, 'pbraudio') or not child.pbraudio.source_type == 'OBJECT' or not child.pbraudio.hash == obj.pbraudio.hash:
-                    bpy.ops.object.pbraudio.add_object_source(object_name=obj.name)
+
+            self.report({'INFO'}, "Bake of prebaked data for sound synthesis completed")
+            for obj in scene.pbraudio.collision_collection.objects:
+                for child in obj.children:
+                    if not hasattr(child, 'pbraudio') or not child.pbraudio.source_type == 'OBJECT' or not child.pbraudio.hash == obj.pbraudio.hash:
+                        self.report({'INFO'}, f"Adding mesh object source for {obj.name}")
+                        bpy.ops.object.pbraudio_add_object_source(object_name=obj.name)
         return {'FINISHED'}
 
 classes.append(PBRAUDIO_OT_bake)

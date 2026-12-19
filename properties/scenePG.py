@@ -23,8 +23,6 @@ from psutil import cpu_count
 from bpy.types import PropertyGroup
 from bpy.props import EnumProperty, IntProperty, BoolProperty, StringProperty, PointerProperty, FloatProperty
 
-from ..utils.common import compute_collision_hash
-
 classes = []
 
 class PBRAudioSceneProperties(PropertyGroup):
@@ -52,48 +50,46 @@ class PBRAudioSceneProperties(PropertyGroup):
         if 'ULTRA' in self.preview_audio_quality:
             self.preview_sample_rate = 192000
 
-#    def compute_collision_hash(self, context):
-#        """Compute a hash of the collision collection state"""
-#        scene = context.scene
-#        if not scene.pbraudio.collision_collection:
-#            return ""
-#
-#        hash_input = []
-#
-#        # Include collection name
-#        hash_input.append(scene.pbraudio.collision_collection.name_full)
-#
-#        # Include all object names and their properties
-#        for obj in self.collision_collection.objects:
-#            hash_input.append(obj.name)
-#            hash_input.append(str(obj.type))
-#
-#            # Include pbrAudio properties that affect cache
-#            if hasattr(obj, 'pbraudio'):
-#                hash_input.append(str(obj.pbraudio.stochastic_variation))
-#                hash_input.append(str(obj.pbraudio.ground))
-#                hash_input.append(str(obj.pbraudio.resonance))
-#                hash_input.append(str(obj.pbraudio.resonance_modes))
-#                hash_input.append(str(obj.pbraudio.connected))
-#                hash_input.append(str(obj.pbraudio.fractured))
-#                hash_input.append(str(obj.pbraudio.proxy))
-#                hash_input.append(str(obj.pbraudio.proxy_type))
-#
-#        # Include scene animation range
-#        hash_input.append(scene.pbraudio.modal_modes)
-#        hash_input.append(scene.pbraudio.enable_audio_forces_postprocess)
-#        hash_input.append(scene.pbraudio.enable_synth_postprocess)
-#
-#        # Create hash
-#        hash_str = json.dumps(hash_input, sort_keys=True)
-#        return hashlib.sha256(hash_str.encode()).hexdigest()
+    def compute_collision_hash(self, context):
+        """Compute a hash of the collision collection state"""
+        scene = context.scene
+        if not scene.pbraudio.collision_collection:
+            return ""
+
+        hash_input = []
+
+        # Include collection name
+        hash_input.append(scene.pbraudio.collision_collection.name_full)
+
+        # Include all object names and their properties
+        for obj in self.collision_collection.objects:
+            hash_input.append(obj.name)
+            hash_input.append(str(obj.type))
+
+            # Include pbrAudio properties that affect cache
+            if hasattr(obj, 'pbraudio'):
+                hash_input.append(str(obj.pbraudio.stochastic_variation))
+                hash_input.append(str(obj.pbraudio.ground))
+                hash_input.append(str(obj.pbraudio.resonance))
+                hash_input.append(str(obj.pbraudio.resonance_modes))
+                hash_input.append(str(obj.pbraudio.connected))
+                hash_input.append(str(obj.pbraudio.fractured))
+                hash_input.append(str(obj.pbraudio.proxy))
+                hash_input.append(str(obj.pbraudio.proxy_type))
+
+        # Include scene animation range
+        hash_input.append(scene.pbraudio.modal_modes)
+        hash_input.append(scene.pbraudio.enable_audio_forces_postprocess)
+        hash_input.append(scene.pbraudio.enable_synth_postprocess)
+
+        # Create hash
+        hash_str = json.dumps(hash_input, sort_keys=True)
+        return hashlib.sha256(hash_str.encode()).hexdigest()
 
     def update_collection(self, context):
         scene = context.scene
         if self.collision_collection is not None:
-#            cache_hash = self.compute_collision_hash(context)
-            cache_hash = compute_collision_hash(context)
-            print('cache_hash:', cache_hash)
+            cache_hash = self.compute_collision_hash(context)
             if 'cache_hash' in self.collision_collection.keys():
                 if not self.collision_collection['cache_hash'] == cache_hash:
                     self.collision_collection['is_valid'] = False

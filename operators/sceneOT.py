@@ -27,7 +27,7 @@ import multiprocessing
 from functools import wraps
 from bpy.types import Operator
 
-from ..utils.common import compute_collision_hash, remove_key
+from ..exporter.collision_exporter import CollisionExporter
 
 def _check_process_completion(scene_name, processing, process, status_file):
     """Check if the process has completed"""
@@ -378,94 +378,48 @@ class PBRAUDIO_OT_physics(Operator):
 #            # Continue timer
 #            return 1.0
 
-#    def compute_object_hash(self, obj):
-#        """Compute a unique hash of the object"""
-#        scene = bpy.context.scene
-#        hash_input = []
-#
-#        # Include object name
-#        hash_input.append(obj.name)
-#
-#        # Include relative object shape geometry
-#        current_frame = scene.frame_current
-#        scene.frame_set(1)
-#        # Get evaluated object (for modifiers and animation)
-#        depsgraph = bpy.context.evaluated_depsgraph_get()
-#        eval_obj = obj.evaluated_get(depsgraph)
-#        mesh = eval_obj.to_mesh()
-#
-#        verts_local = np.zeros((len(mesh.vertices), 3), dtype=np.float32)
-#        for i, vert in enumerate(mesh.vertices):
-#            co = vert.co
-#            verts_local[i] = [co.x, co.y, co.z]
-#
-#        eval_obj.to_mesh_clear()
-#        scene.frame_set(current_frame)
-#
-#        hash_input.append(verts_local.tolist())
-#
-#        # Include acoustic shader
-#        acoustic_shader = CollisionExporter(scene).get_acoustic_properties_from_material(obj)
-#        # remove collision specific properties from acoustic shader
-#        remove_key(acoustic_shader, "failure_stress")
-#        hash_input.append(acoustic_shader)
-#
-#        # Include pbrAudio properties that affect hash
-#        hash_input.append(str(obj.pbraudio.ground))
-#        hash_input.append(str(obj.pbraudio.proxy))
-#        hash_input.append(str(obj.pbraudio.proxy_type))
-#        hash_input.append(str(obj.pbraudio.resonance_modes))
-#
-#        # Create hash
-#        hash_str = json.dumps(hash_input, sort_keys=True)
-#        return hashlib.sha256(hash_str.encode()).hexdigest()
-#
-#    def compute_collision_hash(self, context):
-#        """Compute a hash of the collision collection state"""
-#        scene = context.scene
-#        if not scene.pbraudio.collision_collection:
-#            return ""
-#
-#        hash_input = []
-#
-#        # Include collection name
-#        hash_input.append(scene.pbraudio.collision_collection.name_full)
-#
-#        # Include all object names and their properties
-#        for obj in scene.pbraudio.collision_collection.objects:
-#            hash_input.append(obj.name)
-#            hash_input.append(str(obj.type))
-#            obj.pbraudio.hash = self.compute_object_hash(obj)
-#
-#            # Include pbrAudio properties that affect cache
-#            if hasattr(obj, 'pbraudio'):
-#                hash_input.append(str(obj.pbraudio.stochastic_variation))
-#                hash_input.append(str(obj.pbraudio.ground))
-#                hash_input.append(str(obj.pbraudio.resonance))
-#                hash_input.append(str(obj.pbraudio.resonance_modes))
-#                hash_input.append(str(obj.pbraudio.connected))
-#                hash_input.append(str(obj.pbraudio.fractured))
-#                hash_input.append(str(obj.pbraudio.proxy))
-#                hash_input.append(str(obj.pbraudio.proxy_type))
-#                hash_input.append(str(obj.pbraudio.hash))
-#
-#        # Include scene animation range
-#        hash_input.append(scene.pbraudio.modal_modes)
-#        hash_input.append(scene.pbraudio.enable_audio_forces_postprocess)
-#        hash_input.append(scene.pbraudio.enable_synth_postprocess)
-#
-#        # Create hash
-#        hash_str = json.dumps(hash_input, sort_keys=True)
-#        return hashlib.sha256(hash_str.encode()).hexdigest()
+    def compute_collision_hash(self, context):
+        """Compute a hash of the collision collection state"""
+        scene = context.scene
+        if not scene.pbraudio.collision_collection:
+            return ""
+
+        hash_input = []
+
+        # Include collection name
+        hash_input.append(scene.pbraudio.collision_collection.name_full)
+
+        # Include all object names and their properties
+        for obj in scene.pbraudio.collision_collection.objects:
+            hash_input.append(obj.name)
+            hash_input.append(str(obj.type))
+
+            # Include pbrAudio properties that affect cache
+            if hasattr(obj, 'pbraudio'):
+                hash_input.append(str(obj.pbraudio.stochastic_variation))
+                hash_input.append(str(obj.pbraudio.ground))
+                hash_input.append(str(obj.pbraudio.resonance))
+                hash_input.append(str(obj.pbraudio.resonance_modes))
+                hash_input.append(str(obj.pbraudio.connected))
+                hash_input.append(str(obj.pbraudio.fractured))
+                hash_input.append(str(obj.pbraudio.proxy))
+                hash_input.append(str(obj.pbraudio.proxy_type))
+
+        # Include scene animation range
+        hash_input.append(scene.pbraudio.modal_modes)
+        hash_input.append(scene.pbraudio.enable_audio_forces_postprocess)
+        hash_input.append(scene.pbraudio.enable_synth_postprocess)
+
+        # Create hash
+        hash_str = json.dumps(hash_input, sort_keys=True)
+        return hashlib.sha256(hash_str.encode()).hexdigest()
 
     def execute(self, context):
         scene = context.scene
         if hasattr(scene.pbraudio, 'physics'):
 #            if not scene.pbraudio.physics:
             if not scene.pbraudio.collision_collection['physics']:
-#                cache_hash = self.compute_collision_hash(context)
-                cache_hash = compute_collision_hash(context)
-                self.report({'INFO'}, cache_hash)
+                cache_hash = self.compute_collision_hash(context)
                 if not scene.pbraudio.collision_collection['cache_hash'] == cache_hash and len(scene.pbraudio.collision_collection.objects.values()) == 0:
                     return {'CANCELLED'}
                 decimals = 18

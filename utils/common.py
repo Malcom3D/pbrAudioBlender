@@ -18,15 +18,12 @@
 
 import bpy
 import math
-import json
-import hashlib
 import mathutils
 from bpy.types import Operator
 from bpy.props import FloatProperty, IntProperty, StringProperty, EnumProperty
 from bpy_extras.object_utils import AddObjectHelper
 
 from ..utils import environment_json
-from ..exporter.collision_exporter import CollisionExporter
 
 classes = []
 
@@ -224,91 +221,3 @@ def update_boundary_positions(center_obj, boundary_empties, radius):
                 # Calculate new local position
                 new_local_position = direction * max_allowed_radius
                 boundary.location = new_local_position
-
-def remove_key(d, target):
-    """Recursively remove a key from a nested dictionary"""
-    for key in list(d):  # Copy keys so deletion is safe
-        if key == target:
-            del d[key]
-        elif isinstance(d[key], dict):
-            remove_key(d[key], target)
-
-def compute_object_hash(context, obj):
-    """Compute a unique hash of the object"""
-    scene = context.scene
-    hash_input = []
-
-    # Include object name
-    hash_input.append(obj.name)
-
-    # Include relative object shape geometry
-    current_frame = scene.frame_current
-    scene.frame_set(1)
-    # Get evaluated object (for modifiers and animation)
-    depsgraph = context.evaluated_depsgraph_get()
-    eval_obj = obj.evaluated_get(depsgraph)
-    mesh = eval_obj.to_mesh()
-
-    verts_local = np.zeros((len(mesh.vertices), 3), dtype=np.float32)
-    for i, vert in enumerate(mesh.vertices):
-        co = vert.co
-        verts_local[i] = [co.x, co.y, co.z]
-
-    eval_obj.to_mesh_clear()
-    scene.frame_set(current_frame)
-
-    hash_input.append(verts_local.tolist())
-
-    # Include acoustic shader
-    acoustic_shader = CollisionExporter(scene).get_acoustic_properties_from_material(obj)
-    # remove collision specific properties from acoustic shader
-    remove_key(acoustic_shader, "failure_stress")
-    hash_input.append(acoustic_shader)
-
-    # Include pbrAudio properties that affect hash
-    hash_input.append(str(obj.pbraudio.ground))
-    hash_input.append(str(obj.pbraudio.proxy))
-    hash_input.append(str(obj.pbraudio.proxy_type))
-    hash_input.append(str(obj.pbraudio.resonance_modes))
-
-    # Create hash
-    hash_str = json.dumps(hash_input, sort_keys=True)
-    return hashlib.sha256(hash_str.encode()).hexdigest()
-
-def compute_collision_hash(context):
-    """Compute a hash of the collision collection state"""
-    scene = context.scene
-    if not scene.pbraudio.collision_collection:
-        return ""
-
-    hash_input = []
-
-    # Include collection name
-    hash_input.append(scene.pbraudio.collision_collection.name_full)
-
-    # Include all object names and their properties
-    for obj in scene.pbraudio.collision_collection.objects:
-        hash_input.append(obj.name)
-        hash_input.append(str(obj.type))
-        obj.pbraudio.hash = compute_object_hash(context, obj)
-
-        # Include pbrAudio properties that affect cache
-        if hasattr(obj, 'pbraudio'):
-            hash_input.append(str(obj.pbraudio.stochastic_variation))
-            hash_input.append(str(obj.pbraudio.ground))
-            hash_input.append(str(obj.pbraudio.resonance))
-            hash_input.append(str(obj.pbraudio.resonance_modes))
-            hash_input.append(str(obj.pbraudio.connected))
-            hash_input.append(str(obj.pbraudio.fractured))
-            hash_input.append(str(obj.pbraudio.proxy))
-            hash_input.append(str(obj.pbraudio.proxy_type))
-            hash_input.append(str(obj.pbraudio.hash))
-
-    # Include scene animation range
-    hash_input.append(scene.pbraudio.modal_modes)
-    hash_input.append(scene.pbraudio.enable_audio_forces_postprocess)
-    hash_input.append(scene.pbraudio.enable_synth_postprocess)
-
-    # Create hash
-    hash_str = json.dumps(hash_input, sort_keys=True)
-    return hashlib.sha256(hash_str.encode()).hexdigest()

@@ -18,6 +18,7 @@
 
 import bpy
 import bmesh
+import hashlib
 import numpy as np
 import trimesh
 import os
@@ -989,6 +990,44 @@ class RenderExporter:
         
         return is_valid
 
+    def compute_object_hash(self, obj):
+        """Compute a unique hash of the object"""
+        hash_input = []
+
+        # Include object name
+        hash_input.append(obj.name)
+
+        # Include relative object shape geometry
+        current_frame = self.scene.frame_current
+        self.scene.frame_set(1)
+        # Get evaluated object (for modifiers and animation)
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        eval_obj = obj.evaluated_get(depsgraph)
+        mesh = eval_obj.to_mesh()
+
+        verts_local = np.zeros((len(mesh.vertices), 3), dtype=np.float32)
+        for i, vert in enumerate(mesh.vertices):
+            co = vert.co
+            verts_local[i] = [co.x * self.scale_factor, co.y * self.scale_factor, co.z * self.scale_factor]
+
+        eval_obj.to_mesh_clear()
+        self.scene.frame_set(current_frame)
+
+        hash_input.append(verts_local.tolist())
+
+        # Include acoustic shader
+        hash_input.append(self.get_acoustic_properties_from_material(obj))
+
+        # Include pbrAudio properties that affect hash
+        hash_input.append(str(obj.pbraudio.ground))
+        hash_input.append(str(obj.pbraudio.proxy))
+        hash_input.append(str(obj.pbraudio.proxy_type))
+        hash_input.append(str(obj.pbraudio.resonance_modes))
+
+        # Create hash
+        hash_str = json.dumps(hash_input, sort_keys=True)
+        return hashlib.sha256(hash_str.encode()).hexdigest()
+    
     def create_mesh_config(self, obj, name, is_static, pose_data):
         """Create mesh object configuration"""
         proxy_type = False
@@ -998,7 +1037,7 @@ class RenderExporter:
         obj_config = {
             "idx": self.obj_idx,
             "name": name,
-            "hash": obj.pbraudio.hash,
+            "hash": self.compute_object_hash(obj),
             "obj_path": os.path.join(self.root_path, "data", name),
             "pose_path": os.path.join(self.root_path, "data", "pose"),
             "proxy_type": proxy_type,

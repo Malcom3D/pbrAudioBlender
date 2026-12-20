@@ -53,9 +53,15 @@ class PBRAUDIO_OT_add_object_source(Operator, AddObjectHelper):
         empty.parent = obj
         empty.matrix_world = obj.matrix_world.copy()
         empty.empty_display_type = 'PLAIN_AXES'
+        empty.empty_display_size = min(obj.dimensions) / 2
+        empty.show_axis = False
 
         # Link to collection
         context.collection.objects.link(empty)
+
+        # Set as active object
+        context.view_layer.objects.active = empty
+        empty.select_set(True)
 
         # Add pbrAudio properties
         if not hasattr(empty, 'pbraudio'):
@@ -69,7 +75,7 @@ class PBRAUDIO_OT_add_object_source(Operator, AddObjectHelper):
         empty.show_axis = True
 
         # Create new pbrAudio node tree
-        nodetree = bpy.data.node_groups.new('ObjectSoundOutput', 'AcousticNodeTree')
+        nodetree = bpy.data.node_groups.new(self.name, 'AcousticNodeTree')
         nodetree.pbraudio_type = 'SOUND'
 
         # Set up default nodes
@@ -333,7 +339,7 @@ class PBRAUDIO_OT_add_camera_nodetree(Operator, AddObjectHelper):
 
     def execute(self, context):
         # Create new pbrAudio node tree
-        nodetree = bpy.data.node_groups.new("CameraSoundOutput", 'AcousticNodeTree')
+        nodetree = bpy.data.node_groups.new("Camera Sound Output", 'AcousticNodeTree')
         nodetree.pbraudio_type = 'SOUND'
 
         # Set up default nodes
@@ -437,7 +443,7 @@ class PBRAUDIO_OT_add_sound_output(Operator, AddObjectHelper):
         empty.show_axis = True
 
         # Create new pbrAudio node tree
-        nodetree = bpy.data.node_groups.new("SoundOutput", 'AcousticNodeTree')
+        nodetree = bpy.data.node_groups.new(self.name, 'AcousticNodeTree')
         nodetree.pbraudio_type = 'SOUND'
 
         # Set up default nodes

@@ -112,8 +112,8 @@ class PBRAUDIO_PT_data_panel(Panel):
             layout.label(text="Source Settings:", icon='SPEAKER')
             row = layout.row()
             row.prop(object.pbraudio, "source_type")
-            row.enabled = object.pbraudio.source_type in ['SPHERE', 'PLANE']
-#            row.enabled = False
+#            row.enabled = object.pbraudio.source_type in ['SPHERE', 'PLANE']
+            row.enabled = False
             if object.pbraudio.source_type == 'SPHERE':
                 layout.prop(object.pbraudio, "source_sphere_size")
                 layout.prop(snode, "source_file", text="Sound File")
@@ -131,8 +131,9 @@ class PBRAUDIO_PT_data_panel(Panel):
 #                object.scale = (object.pbraudio.source_planar_width / 2, object.pbraudio.source_planar_height / 2, 0.01)
             elif object.pbraudio.source_type == 'OBJECT':
                 row = layout.row()
-                row.prop(object.pbraudio, "hash")
                 row.prop(object.pbraudio, "target_object")
+                row = layout.row()
+                row.prop(object.pbraudio, "hash")
                 row.enabled = False
             
         elif object.pbraudio.environment:

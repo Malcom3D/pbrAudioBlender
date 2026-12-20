@@ -47,12 +47,15 @@ class PBRAUDIO_PT_Collision_panel(Panel):
         row_layout = layout.row()
         row_layout.prop(scene.pbraudio, "collision_collection", text="Select Collection")
         collision_collection = scene.pbraudio.collision_collection
+        cache_is_valid = False
         if collision_collection is not None and 'is_valid' in collision_collection.keys():
             valid_layout = layout.row()
             if collision_collection['is_valid']:
                 valid_layout.label(text="Cache Valid", icon='CHECKMARK')
+                cache_is_valid = True
             else:
                 valid_layout.label(text="Cache Invalid - full re-bake required", icon='ERROR')
+                cache_is_valid = False
         row_layout.enabled = not scene.pbraudio.shader_processing
 
         layout.prop(scene.pbraudio, "process_limit", text="Process Limit", slider=True)
@@ -70,10 +73,10 @@ class PBRAUDIO_PT_Collision_panel(Panel):
                     fracture_enabled = True
 
         # operator button
-        cache_is_valid = collision_collection['is_valid'] if collision_collection is not None and 'is_valid' in collision_collection.keys() else False
+        cache_is_valid = cache_is_valid if collision_collection is not None and 'is_valid' in collision_collection.keys() else False
         row_clear_coll_cache = layout.row()
         row_clear_coll_cache.operator('scene.pbraudio_clear_coll_cache')
-        row_clear_coll_cache.enabled = True if not scene.pbraudio.shader_processing and cache_is_valid else False
+        row_clear_coll_cache.enabled = True if not scene.pbraudio.shader_processing and not cache_is_valid else False
         row_physics = layout.row()
         row_physics.operator('scene.pbraudio_physics')
         row_physics.enabled = True if not scene.pbraudio.shader_processing and cache_is_valid else False

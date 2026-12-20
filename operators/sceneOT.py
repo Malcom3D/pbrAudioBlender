@@ -22,6 +22,7 @@ import sys
 import bpy
 import time
 import json
+import shutil
 import hashlib
 import multiprocessing
 from functools import wraps
@@ -493,27 +494,44 @@ class PBRAUDIO_OT_clear_coll_cache(Operator):
     bl_description = "Clear Collision Cache"
     bl_options = {'REGISTER', 'UNDO'}
 
+    def clean_storage(self, context):
+        scene = context.scene
+        collision_collection = scene.pbraudio.collision_collection
+
+        collision_cache_path = collision_collection['cache_path']
+        if collision_cache_path.startswith('//'):
+            collision_cache_path = f"{bpy.path.abspath(collision_cache_path)}"
+        if os.path.exists(collision_cache_path):
+            if os.path.exists(f'{collision_cache_path}/config.json'):
+                # Remove collision from pbrAudioStorage
+                from pbrAudioCommon import EntityManager
+                from pbrAudioStorage import StorageEngine
+                config_file = f'{collision_cache_path}/config.json'
+                em = EntityManager(config_file)
+                storage_engine = StorageEngine(em)
+                storage_engine.delete(f'/{collision_collection.name}')
+                em.close()
+   
+            # Remove collision cache dir
+            import shutil
+            shutil.rmtree(collision_cache_path)
+
     def execute(self, context):
         scene = context.scene
         collision_collection = scene.pbraudio.collision_collection
         if collision_collection is not None and 'is_valid' in collision_collection.keys():
-                # Invalidate collision cache
-                import shutil
-                collision_cache_path = collision_collection['cache_path']
-                if os.path.exists(collision_cache_path):
-                    if collision_cache_path.startswith('//'):
-                        collision_cache_path = f"{bpy.path.abspath(collision_cache_path)}"
-                    shutil.rmtree(collision_cache_path)
-                del collision_collection['cache_path']
-                del collision_collection['cache_hash']
-                del collision_collection['is_valid']
-                del collision_collection['physics']
-                del collision_collection['prebake']
-                del collision_collection['bake']
-                del collision_collection['fracture']
-                collection_name = scene.pbraudio.collision_collection.name_full 
-                scene.pbraudio.collision_collection = None
-                self.report({'INFO'}, f"Collision cache for {collection_name} cleared")
+            # Invalidate collision cache
+            self.clean_storage(context)
+            del collision_collection['cache_path']
+            del collision_collection['cache_hash']
+            del collision_collection['is_valid']
+            del collision_collection['physics']
+            del collision_collection['prebake']
+            del collision_collection['bake']
+            del collision_collection['fracture']
+            collection_name = scene.pbraudio.collision_collection.name_full 
+            scene.pbraudio.collision_collection = None
+            self.report({'INFO'}, f"Collision cache for {collection_name} cleared")
         return {'FINISHED'}
 
 classes.append(PBRAUDIO_OT_clear_coll_cache)
@@ -534,6 +552,10 @@ class PBRAUDIO_OT_clear_cache(Operator):
                 scene.pbraudio.cache_status = False
                 scene.pbraudio.status_progress = 1
                 scene.pbraudio.shader_processing = False
+                cache_path = f"{scene.pbraudio.cache_path}"
+                if cache_path.startswith('//'): 
+                    cache_path = f"{bpy.path.abspath(self.cache_path)}"
+                shutil.rmtree(cache_path)
                 self.report({'INFO'}, f"pbrAudio cache cleared")
         return {'FINISHED'}
 

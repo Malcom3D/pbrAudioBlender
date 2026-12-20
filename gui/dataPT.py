@@ -130,11 +130,9 @@ class PBRAUDIO_PT_data_panel(Panel):
 #                object.empty_display_size = max(object.pbraudio.source_planar_width, object.pbraudio.source_planar_height) / 2
 #                object.scale = (object.pbraudio.source_planar_width / 2, object.pbraudio.source_planar_height / 2, 0.01)
             elif object.pbraudio.source_type == 'OBJECT':
-                row = layout.row()
-                row.prop(object.pbraudio, "target_object")
-                row = layout.row()
-                row.prop(object.pbraudio, "hash")
-                row.enabled = False
+                layout.prop(object.pbraudio, "target_object")
+                layout.prop(object.pbraudio, "hash")
+                layout.enabled = False
             
         elif object.pbraudio.environment:
             # Object is a World Environment

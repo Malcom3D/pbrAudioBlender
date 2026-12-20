@@ -502,6 +502,10 @@ class CollisionExporter:
     def export_animation(self, obj, start_frame=None, end_frame=None):
         """Export animation sequence"""
 
+        # Early exit if obj is not a mesh
+        if not obj.type == 'MESH':
+            return
+
         obj.select_set(True)
         name = obj.name_full.replace('.', '_')
         

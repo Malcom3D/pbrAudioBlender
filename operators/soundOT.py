@@ -41,6 +41,8 @@ class PBRAUDIO_OT_add_object_source(Operator, AddObjectHelper):
     )
 
     def execute(self, context):
+        # Deselect All
+        bpy.ops.object.select_all(action='DESELECT')
         obj = bpy.data.objects.get(self.object_name)
 
         if obj is None:

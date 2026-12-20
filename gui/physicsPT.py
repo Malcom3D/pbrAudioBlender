@@ -76,7 +76,7 @@ class PBRAUDIO_PT_Collision_panel(Panel):
         cache_is_valid = cache_is_valid if collision_collection is not None and 'is_valid' in collision_collection.keys() else False
         row_clear_coll_cache = layout.row()
         row_clear_coll_cache.operator('scene.pbraudio_clear_coll_cache')
-        row_clear_coll_cache.enabled = True if not scene.pbraudio.shader_processing and not cache_is_valid else False
+        row_clear_coll_cache.enabled = cache_is_valid if not scene.pbraudio.shader_processing else False
         row_physics = layout.row()
         row_physics.operator('scene.pbraudio_physics')
         row_physics.enabled = True if not scene.pbraudio.shader_processing and cache_is_valid else False

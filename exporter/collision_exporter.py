@@ -507,6 +507,7 @@ class CollisionExporter:
             return
 
         obj.select_set(True)
+        obj.pbraudio.hash = self.compute_object_hash(obj)
         name = obj.name_full.replace('.', '_')
         
         os.makedirs(f"{self.export_path}/data/pose", exist_ok=True)
@@ -545,7 +546,7 @@ class CollisionExporter:
         object = {}
         object["idx"] = self.obj_idx
         object["name"] = name
-        object["hash"] = self.compute_object_hash(obj)
+        object["hash"] = obj.pbraudio.hash
         object["obj_path"] = f"{self.export_path}/data/{name}"
         object["pose_path"] = f"{self.export_path}/data/pose"
         object["proxy_type"] = False

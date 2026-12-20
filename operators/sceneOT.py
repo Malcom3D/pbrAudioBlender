@@ -520,6 +520,10 @@ class PBRAUDIO_OT_clear_coll_cache(Operator):
         scene = context.scene
         collision_collection = scene.pbraudio.collision_collection
         if collision_collection is not None and 'is_valid' in collision_collection.keys():
+            # remove all object, fracture and particle sources from collection
+            for obj in collision_collection.all_objects.values():
+                if obj.type == EMPTY and hasattr(obj.pbraudio, 'source') and obj.pbraudio.source_type in ['OBJECT', 'FRACTURE', 'PARTICLES']:
+                    bpy.data.objects.remove(obj, do_unlink=True)
             # Invalidate collision cache
             self.clean_storage(context)
             del collision_collection['cache_path']
@@ -546,6 +550,12 @@ class PBRAUDIO_OT_clear_cache(Operator):
         scene = context.scene
         if hasattr(scene.pbraudio, 'cache_status'):
             if scene.pbraudio.cache_status:
+                if scene.pbraudio.collision_collection is not None:
+                    bpy.ops.scene.pbraudio_clear_coll_cache()
+                # remove all object, fracture and particle sources
+                for obj in bpy.data.objects:
+                    if obj.type == EMPTY and hasattr(obj.pbraudio, 'source') and obj.pbraudio.source_type in ['OBJECT', 'FRACTURE', 'PARTICLES']:
+                        bpy.data.objects.remove(obj, do_unlink=True)
 #                scene.pbraudio.bake = False
 #                scene.pbraudio.prebake = False
 #                scene.pbraudio.physics = False
@@ -554,8 +564,9 @@ class PBRAUDIO_OT_clear_cache(Operator):
                 scene.pbraudio.shader_processing = False
                 cache_path = f"{scene.pbraudio.cache_path}"
                 if cache_path.startswith('//'): 
-                    cache_path = f"{bpy.path.abspath(self.cache_path)}"
-                shutil.rmtree(cache_path)
+                    cache_path = f"{bpy.path.abspath(cache_path)}"
+                if os.path.exists(cache_path):
+                    shutil.rmtree(cache_path)
                 self.report({'INFO'}, f"pbrAudio cache cleared")
         return {'FINISHED'}
 

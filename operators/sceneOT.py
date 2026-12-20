@@ -522,7 +522,7 @@ class PBRAUDIO_OT_clear_coll_cache(Operator):
         if collision_collection is not None and 'is_valid' in collision_collection.keys():
             # remove all object, fracture and particle sources from collection
             for obj in collision_collection.all_objects.values():
-                if obj.type == EMPTY and hasattr(obj.pbraudio, 'source') and obj.pbraudio.source_type in ['OBJECT', 'FRACTURE', 'PARTICLES']:
+                if obj.type == 'EMPTY' and hasattr(obj.pbraudio, 'source') and obj.pbraudio.source_type in ['OBJECT', 'FRACTURE', 'PARTICLES']:
                     bpy.data.objects.remove(obj, do_unlink=True)
             # Invalidate collision cache
             self.clean_storage(context)
@@ -554,7 +554,7 @@ class PBRAUDIO_OT_clear_cache(Operator):
                     bpy.ops.scene.pbraudio_clear_coll_cache()
                 # remove all object, fracture and particle sources
                 for obj in bpy.data.objects:
-                    if obj.type == EMPTY and hasattr(obj.pbraudio, 'source') and obj.pbraudio.source_type in ['OBJECT', 'FRACTURE', 'PARTICLES']:
+                    if obj.type == 'EMPTY' and hasattr(obj.pbraudio, 'source') and obj.pbraudio.source_type in ['OBJECT', 'FRACTURE', 'PARTICLES']:
                         bpy.data.objects.remove(obj, do_unlink=True)
 #                scene.pbraudio.bake = False
 #                scene.pbraudio.prebake = False

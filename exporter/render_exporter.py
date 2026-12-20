@@ -990,6 +990,25 @@ class RenderExporter:
         
         return is_valid
 
+    def compute_source_hash(self, empty):
+        """Compute a unique hash of the source"""
+        hash_input = []
+
+        # Include empty name
+        hash_input.append(empty.name)
+
+        # Include sound nodetree
+        hash_input.append(self.get_acoustic_properties_from_empty(empty))
+
+        # Include pbrAudio properties that affect hash
+        hash_input.append(str(obj.pbraudio.source_type))
+        hash_input.append(str(obj.pbraudio.empty_display_type))
+        hash_input.append(str(obj.pbraudio.empty_display_size))
+
+        # Create hash
+        hash_str = json.dumps(hash_input, sort_keys=True)
+        return hashlib.sha256(hash_str.encode()).hexdigest()
+
     def compute_object_hash(self, obj):
         """Compute a unique hash of the object"""
         hash_input = []
@@ -1091,13 +1110,9 @@ class RenderExporter:
         
         # Save pose data
         if is_static:
-            np.savez_compressed(pose_file, 
-                               location=pose_data['locations'][0], 
-                               rotation=pose_data['rotations'][0])
+            np.savez_compressed(pose_file, location=pose_data['locations'][0], rotation=pose_data['rotations'][0])
         else:
-            np.savez_compressed(pose_file, 
-                               location=pose_data['locations'], 
-                               rotation=pose_data['rotations'])
+            np.savez_compressed(pose_file, location=pose_data['locations'], rotation=pose_data['rotations'])
         
         # Create empty configuration
         empty_config = self.create_empty_config(empty, name, is_static, empty_type)
@@ -1169,7 +1184,7 @@ class RenderExporter:
         
         # Add acoustic properties if not a boundary
         if not empty.pbraudio.environment_boundary and not empty.pbraudio.environment:
-            acoustic_shader = self.get_acoustic_properties_from_empty(empty)
+            config['acoustic_shader'] = self.get_acoustic_properties_from_empty(empty)
 #            if 'spatial_freq_response' in acoustic_shader:
 #                config["spatial_freq_response"] = acoustic_shader['spatial_freq_response']
         
@@ -1179,9 +1194,7 @@ class RenderExporter:
         """Get source-specific configuration"""
         config = {
             "type": source.pbraudio.source_type,
-            "audio_file": bpy.path.abspath(source.pbraudio.source_file) 
-                          if source.pbraudio.source_file.startswith('//') 
-                          else source.pbraudio.source_file
+            "hash": self.compute_source_hash(source)
         }
         
         if source.pbraudio.source_type == 'PLANE':
@@ -1189,8 +1202,10 @@ class RenderExporter:
                 source.pbraudio.source_planar_height,
                 source.pbraudio.source_planar_width
             ]
+            config["audio_file"] = bpy.path.abspath(source.pbraudio.source_file) if source.pbraudio.source_file.startswith('//') else source.pbraudio.source_file
         elif source.pbraudio.source_type == 'SPHERE':
             config["size"] = source.pbraudio.source_sphere_size
+            config["audio_file"] = bpy.path.abspath(source.pbraudio.source_file) if source.pbraudio.source_file.startswith('//') else source.pbraudio.source_file
         
         return config
     

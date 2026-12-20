@@ -65,10 +65,11 @@ class PBRAUDIO_OT_add_object_source(Operator, AddObjectHelper):
         empty.pbraudio.source = True
         empty.pbraudio.source_type = 'OBJECT'
         empty.pbraudio.hash = obj.pbraudio.hash
+        empty.pbraudio.target_object = obj
         empty.show_axis = True
 
         # Create new pbrAudio node tree
-        nodetree = bpy.data.node_groups.new(self.name, 'AcousticNodeTree')
+        nodetree = bpy.data.node_groups.new('ObjectSoundOutput', 'AcousticNodeTree')
         nodetree.pbraudio_type = 'SOUND'
 
         # Set up default nodes

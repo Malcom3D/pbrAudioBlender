@@ -116,12 +116,14 @@ class PBRAUDIO_PT_data_panel(Panel):
 #            row.enabled = False
             if object.pbraudio.source_type == 'SPHERE':
                 layout.prop(object.pbraudio, "source_sphere_size")
+                layout.prop(snode, "source_file", text="Sound File")
 #                bpy.ops.object.pbraudio_resize_source(size=object.pbraudio.source_sphere_size)
 #                op.size = object.pbraudio.source_sphere_size
 #                object.empty_display_size = object.pbraudio.source_sphere_size
             elif object.pbraudio.source_type == 'PLANE':
                 layout.prop(object.pbraudio, "source_planar_width")
                 layout.prop(object.pbraudio, "source_planar_height")
+                layout.prop(snode, "source_file", text="Sound File")
 #                bpy.ops.object.pbraudio_resize_source(height=object.pbraudio.source_planar_height, width=object.pbraudio.source_planar_width)
 #                op.height = object.pbraudio.source_planar_height
 #                op.width = object.pbraudio.source_planar_width
@@ -130,9 +132,8 @@ class PBRAUDIO_PT_data_panel(Panel):
             elif object.pbraudio.source_type == 'OBJECT':
                 row = layout.row()
                 row.prop(object.pbraudio, "hash")
-                row.prop(object.pbraudio, "object")
+                row.prop(object.pbraudio, "target_object")
                 row.enabled = False
-            layout.prop(snode, "source_file", text="Sound File")
             
         elif object.pbraudio.environment:
             # Object is a World Environment

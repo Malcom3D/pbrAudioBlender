@@ -130,7 +130,13 @@ class PBRAudioObjectProperties(PropertyGroup):
         description="Unique object hash",
         default='',
     )
-            
+
+    target_object: PointerProperty(
+        name="Target Object",
+        type=bpy.types.Object,
+        description="Target Object for the Mesh Object Source"
+    )
+
     """pbrAudio Material nodetree"""
     nodetree: PointerProperty(
         name="NodeTree",

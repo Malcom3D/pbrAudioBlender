@@ -806,8 +806,8 @@ ExternalProject_Add(
 ExternalProject_Add(
     blosc2
     PREFIX "blender"
-    URL    https://files.pythonhosted.org/packages/fa/ad/367a7f1d8b094568ec41747f48efcb4a58811e9ed254560ae95947e21e09/blosc2-4.17.0-cp311-abi3-manylinux_2_28_x86_64.whl
-    URL_HASH SHA256=c777f8303afbb4645a07c7c40d12436d8b7f79340b9ed5b8da7df43ef48be747
+    URL    https://files.pythonhosted.org/packages/f9/f4/ad36406c09cd62d70cbfdacce82fe9fe5b2ffb85f3f1a3856aa50f7c78b7/blosc2-4.18.0-cp311-abi3-manylinux_2_28_x86_64.whl
+    URL_HASH SHA256=17ab99179081db80623617ff7fef24fa1caedb9a93206466dfb653469d598ed1
     BUILD_ALWAYS OFF
     DOWNLOAD_DIR "${EXTERNAL_DOWNLOAD_DIR}"
     DOWNLOAD_NO_EXTRACT ON

@@ -55,7 +55,7 @@ class PBRAUDIO_OT_add_object_source(Operator, AddObjectHelper):
         empty.parent = obj
         empty.matrix_world = obj.matrix_world.copy()
         empty.empty_display_type = 'PLAIN_AXES'
-        empty.empty_display_size = min(obj.dimensions) / 2
+        empty.empty_display_size = min(obj.dimensions.copy()) / 2
         empty.show_axis = False
 
         # Link to collection
@@ -74,7 +74,6 @@ class PBRAUDIO_OT_add_object_source(Operator, AddObjectHelper):
         empty.pbraudio.source_type = 'OBJECT'
         empty.pbraudio.hash = obj.pbraudio.hash
         empty.pbraudio.target_object = obj
-        empty.show_axis = True
 
         # Create new pbrAudio node tree
         nodetree = bpy.data.node_groups.new(self.name, 'AcousticNodeTree')

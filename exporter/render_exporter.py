@@ -990,20 +990,23 @@ class RenderExporter:
         
         return is_valid
 
-    def compute_source_hash(self, empty):
+    def compute_source_hash(self, source):
         """Compute a unique hash of the source"""
         hash_input = []
 
-        # Include empty name
-        hash_input.append(empty.name)
+        # Include source name
+        hash_input.append(source.name)
 
         # Include sound nodetree
-        hash_input.append(self.get_acoustic_properties_from_empty(empty))
+        hash_input.append(self.get_acoustic_properties_from_empty(source))
+
+        # Include properties that affect hash
+        hash_input.append(str(source.empty_display_type))
+        hash_input.append(str(source.empty_display_size))
 
         # Include pbrAudio properties that affect hash
-        hash_input.append(str(obj.pbraudio.source_type))
-        hash_input.append(str(obj.pbraudio.empty_display_type))
-        hash_input.append(str(obj.pbraudio.empty_display_size))
+        hash_input.append(str(source.pbraudio.source))
+        hash_input.append(str(source.pbraudio.source_type))
 
         # Create hash
         hash_str = json.dumps(hash_input, sort_keys=True)
@@ -1194,18 +1197,22 @@ class RenderExporter:
         """Get source-specific configuration"""
         config = {
             "type": source.pbraudio.source_type,
-            "hash": self.compute_source_hash(source)
         }
-        
+
         if source.pbraudio.source_type == 'PLANE':
+            source.pbraudio.hash = self.compute_source_hash(source)
             config["size"] = [
                 source.pbraudio.source_planar_height,
                 source.pbraudio.source_planar_width
             ]
             config["audio_file"] = bpy.path.abspath(source.pbraudio.source_file) if source.pbraudio.source_file.startswith('//') else source.pbraudio.source_file
         elif source.pbraudio.source_type == 'SPHERE':
+            source.pbraudio.hash = self.compute_source_hash(source)
             config["size"] = source.pbraudio.source_sphere_size
             config["audio_file"] = bpy.path.abspath(source.pbraudio.source_file) if source.pbraudio.source_file.startswith('//') else source.pbraudio.source_file
+
+        # handle source hash
+        config["hash"] = source.pbraudio.hash
         
         return config
     

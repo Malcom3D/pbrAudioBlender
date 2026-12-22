@@ -59,7 +59,8 @@ class PBRAUDIO_OT_add_object_source(Operator, AddObjectHelper):
         empty.show_axis = False
 
         # Link to collection
-        context.collection.objects.link(empty)
+        collection = context.scene.pbraudio.collision_collection
+        collection.objects.link(empty)
 
         # Set as active object
         context.view_layer.objects.active = empty

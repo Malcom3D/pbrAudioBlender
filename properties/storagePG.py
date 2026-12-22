@@ -181,4 +181,4 @@ class PBRAudioSharedStorageProperties(PropertyGroup):
         default='SharedStorage',
         options={'PATH_SUPPORTS_BLEND_RELATIVE', 'ANIMATABLE'}
     )   
-classes.append(PBRAudioStorageProperties)
+classes.append(PBRAudioSharedStorageProperties)

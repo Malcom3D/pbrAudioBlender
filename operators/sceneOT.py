@@ -524,7 +524,8 @@ class PBRAUDIO_OT_clear_coll_cache(Operator):
             collection_name = scene.pbraudio.collision_collection.name_full 
 
             # remove baked source
-            for obj in collision_collection.all_objects.values():
+            collision_objs = [obj for obj in collision_collection.all_objects.values()]
+            for obj in collision_objs:
                 if not obj.type == 'EMPTY':
                     childrens = obj.children
                     if not len(childrens) == 0:

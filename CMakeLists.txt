@@ -143,8 +143,8 @@ ExternalProject_Add(
 ExternalProject_Add(
     trimesh
     PREFIX "blender"
-    URL    https://files.pythonhosted.org/packages/ba/d3/d63f4c5f659f873ae726cfb98638f85264ab1c6f54c45e984dc5172e1129/trimesh-5.2.5-py3-none-any.whl
-    URL_HASH SHA256=4e0bc8cfa393a2367d3a08a442f9f41e2de36537cb9f258ce7d7cba2d523f503
+    URL    https://files.pythonhosted.org/packages/4f/08/d04a8366644150f260ff231ee56d944cfdb14fd142590f122e857d5e915d/trimesh-5.2.6-py3-none-any.whl
+    URL_HASH SHA256=157a7a72b69928e3664e308635e9ab70cd494fa49d6dbaab8882b6d1e65a7ae4
     BUILD_ALWAYS OFF
     DOWNLOAD_DIR "${EXTERNAL_DOWNLOAD_DIR}"
     DOWNLOAD_NO_EXTRACT ON
@@ -481,8 +481,8 @@ ExternalProject_Add(
 ExternalProject_Add(
     zarrs
     PREFIX "blender"
-    URL    https://files.pythonhosted.org/packages/c5/fa/471e2511b0c77419ac2228ce72770e94e994ab99c6b9275cb3de1dcead2d/zarrs-0.2.3-cp311-abi3-manylinux_2_28_x86_64.whl
-    URL_HASH SHA256=ab4074056f01f3292c89cd769e8c0db92c0df076e3d36665eec7fc557a62a2ed
+    URL    https://files.pythonhosted.org/packages/de/55/0e26aed092aab41cf3c55d3eb7396e58d4301a9de462ab99b35285524315/zarrs-0.2.4-cp311-abi3-manylinux_2_28_x86_64.whl
+    URL_HASH SHA256=366b51544dec87c0081b0eab363b6050d8373d0e823be8ae1854f63f28b9e891
     BUILD_ALWAYS OFF
     DOWNLOAD_DIR "${EXTERNAL_DOWNLOAD_DIR}"
     DOWNLOAD_NO_EXTRACT ON

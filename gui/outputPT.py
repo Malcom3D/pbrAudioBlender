@@ -127,6 +127,13 @@ class PBRAUDIO_PT_storage_panel(Panel):
     bl_context = "output"
     bl_options = {'DEFAULT_CLOSED'}
 
+    @classmethod
+    def poll(cls, context):
+        return context.scene.render.engine == 'PBRAUDIO'
+
+    def draw(self, context):
+        layout = self.layout
+
 classes.append(PBRAUDIO_PT_storage_panel)
 
 class PBRAUDIO_PT_audio_storage_panel(Panel):

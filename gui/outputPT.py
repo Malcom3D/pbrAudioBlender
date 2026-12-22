@@ -133,22 +133,20 @@ class PBRAUDIO_PT_storage_panel(Panel):
 
     def draw(self, context):
         layout = self.layout
+        layout.use_property_split = True
+        layout.use_property_decorate = False  # No animation.
 
 classes.append(PBRAUDIO_PT_storage_panel)
 
 class PBRAUDIO_PT_audio_storage_panel(Panel):
     """Panel for pbrAudio Storage settings"""
     bl_label = "AudioStorage"
-    bl_idname = "PBRAUDIO_PT_storage_panel"
+    bl_idname = "PBRAUDIO_PT_audio_storage_panel"
     bl_space_type = 'PROPERTIES'
     bl_region_type = 'WINDOW'
     bl_context = "output"
     bl_parent_id = "PBRAUDIO_PT_storage_panel"
     bl_options = {'DEFAULT_CLOSED'}
-
-    @classmethod
-    def poll(cls, context):
-        return context.scene.render.engine == 'PBRAUDIO'
 
     def draw(self, context):
         layout = self.layout

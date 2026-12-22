@@ -532,6 +532,7 @@ class PBRAUDIO_OT_clear_coll_cache(Operator):
                         for children in childrens:
                             if children.type == 'EMPTY' and hasattr(children.pbraudio, 'source') and children.pbraudio.source_type in ['OBJECT', 'FRACTURE', 'PARTICLES']:
                                 bpy.data.objects.remove(children, do_unlink=True)
+                                collision_objs.remove(children) if children in collision_objs else None
 
                 # Remove collision cache path
                 self.clean_storage(context)

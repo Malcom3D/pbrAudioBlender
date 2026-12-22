@@ -521,6 +521,7 @@ class PBRAUDIO_OT_clear_coll_cache(Operator):
 
         collision_collection = scene.pbraudio.collision_collection
         if collision_collection is not None:
+            collection_name = scene.pbraudio.collision_collection.name_full 
 
             # remove baked source
             for obj in collision_collection.all_objects.values():
@@ -531,17 +532,23 @@ class PBRAUDIO_OT_clear_coll_cache(Operator):
                             if children.type == 'EMPTY' and hasattr(children.pbraudio, 'source') and children.pbraudio.source_type in ['OBJECT', 'FRACTURE', 'PARTICLES']:
                                 bpy.data.objects.remove(children, do_unlink=True)
 
+                # Remove collision cache path
+                self.clean_storage(context)
+
                 # Invalidate collision cache
-                del collision_collection['cache_path']
-                del collision_collection['cache_hash']
-                del collision_collection['is_valid']
-                del collision_collection['physics']
-                del collision_collection['prebake']
-                del collision_collection['bake']
-                del collision_collection['fracture']
-                collection_name = scene.pbraudio.collision_collection.name_full 
+                collsion_properties = [prop for prop in collision_collection.keys()]
+                for property in collsion_properties:
+                    if property in ['cache_path', 'cache_hash', 'is_valid', 'physics', 'prebake', 'bake', 'fracture', 'hi_res_face2face', 'samples_per_face']:
+                        del collision_collection[property]
+
+#                del collision_collection['cache_path']
+#                del collision_collection['cache_hash']
+#                del collision_collection['is_valid']
+#                del collision_collection['physics']
+#                del collision_collection['prebake']
+#                del collision_collection['bake']
+#                del collision_collection['fracture']
                 scene.pbraudio.collision_collection = None
-            self.clean_storage(context)
             self.report({'INFO'}, f"Collision cache for {collection_name} cleared")
         return {'FINISHED'}
 

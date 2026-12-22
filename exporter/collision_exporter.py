@@ -138,7 +138,7 @@ class CollisionExporter:
     def get_sharedstorage_config(self, scene):
         """Get shared storage configuration""" 
         shared_storage = {}
-        system["shared_path"] = f"{self.cache_path}/{scene.pbraudio_shared_storage.shared_path}"
+        shared_storage["shared_path"] = f"{self.cache_path}/{scene.pbraudio_shared_storage.shared_path}"
 
         return shared_storage
 

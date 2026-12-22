@@ -110,7 +110,7 @@ class PBRAudioStorageProperties(PropertyGroup):
     chunk_size_samples: IntProperty(
         name="Chunk size lenght",
         description="The lenght of the chunk size in samples",
-        default=65536,
+        default=1024,
         min=1
     )
 

@@ -127,6 +127,18 @@ class PBRAUDIO_PT_storage_panel(Panel):
     bl_context = "output"
     bl_options = {'DEFAULT_CLOSED'}
 
+classes.append(PBRAUDIO_PT_storage_panel)
+
+class PBRAUDIO_PT_audio_storage_panel(Panel):
+    """Panel for pbrAudio Storage settings"""
+    bl_label = "AudioStorage"
+    bl_idname = "PBRAUDIO_PT_storage_panel"
+    bl_space_type = 'PROPERTIES'
+    bl_region_type = 'WINDOW'
+    bl_context = "output"
+    bl_parent_id = "PBRAUDIO_PT_storage_panel"
+    bl_options = {'DEFAULT_CLOSED'}
+
     @classmethod
     def poll(cls, context):
         return context.scene.render.engine == 'PBRAUDIO'
@@ -137,16 +149,16 @@ class PBRAUDIO_PT_storage_panel(Panel):
         layout.use_property_decorate = False  # No animation.
 
         scene = context.scene
-        storage = scene.pbraudiostorage
+        audio_storage = scene.pbraudiostorage
 
-        layout.prop(storage, "chunk_size_samples")
-        layout.prop(storage, "backend")
-        layout.prop(storage, "root_path")
-        if storage.backend == 'blosc2':
-            layout.prop(storage, "blosc2_codec")
-            layout.prop(storage, "blosc2_clevel")
-            layout.prop(storage, "blosc2_cparams_threads")
-            layout.prop(storage, "blosc2_dparams_threads")
+        layout.prop(audio_storage, "chunk_size_samples")
+        layout.prop(audio_storage, "backend")
+        layout.prop(audio_storage, "root_path")
+        if audio_storage.backend == 'blosc2':
+            layout.prop(audio_storage, "blosc2_codec")
+            layout.prop(audio_storage, "blosc2_clevel")
+            layout.prop(audio_storage, "blosc2_cparams_threads")
+            layout.prop(audio_storage, "blosc2_dparams_threads")
             layout.label(text="Filters:")
 
             blosc2_filters = scene.pbraudiostorage_blosc2_filters
@@ -164,10 +176,10 @@ class PBRAUDIO_PT_storage_panel(Panel):
             col = row.column(align=True)
             col.operator("pbraudiostorage.blosc2_filter_add", icon='ADD', text="")
             col.operator("pbraudiostorage.blosc2_filter_remove", icon='REMOVE', text="")
-        elif storage.backend == 'zarr':
-            layout.prop(storage, "zarr_store_kwargs")
+        elif audio_storage.backend == 'zarr':
+            layout.prop(audio_storage, "zarr_store_kwargs")
 
-classes.append(PBRAUDIO_PT_storage_panel)
+classes.append(PBRAUDIO_PT_audio_storage_panel)
 
 class PBRAUDIO_PT_klepto_storage_panel(Panel):
     bl_label = "Klepto EntityStore"
@@ -184,18 +196,41 @@ class PBRAUDIO_PT_klepto_storage_panel(Panel):
         layout.use_property_decorate = False  # No animation.
 
         scene = context.scene
+        klepto_storage = scene.pbraudio_klepto_storage
 
-        # DC Offset Removal parameters
-        layout.prop(scene.pbraudiostorage, "klepto_path")
-        layout.prop(scene.pbraudiostorage, "klepto_archive_kind")
-        layout.prop(scene.pbraudiostorage, "klepto_cached")
-        layout.prop(scene.pbraudiostorage, "klepto_compress")
-        layout.prop(scene.pbraudiostorage, "klepto_use_numba_packing")
-        if scene.pbraudiostorage.klepto_use_numba_packing:
-            layout.prop(scene.pbraudiostorage, "klepto_numba_min_bytes")
-        layout.prop(scene.pbraudiostorage, "klepto_fsync")
+        # Klepto Storage parameters
+        layout.prop(klepto_storage, "klepto_path")
+        layout.prop(klepto_storage, "klepto_archive_kind")
+        layout.prop(klepto_storage, "klepto_cached")
+        layout.prop(klepto_storage, "klepto_compress")
+        layout.prop(klepto_storage, "klepto_use_numba_packing")
+        if klepto_storage.klepto_use_numba_packing:
+            layout.prop(klepto_storage, "klepto_numba_min_bytes")
+        layout.prop(klepto_storage, "klepto_fsync")
 
 classes.append(PBRAUDIO_PT_klepto_storage_panel)
+
+class PBRAUDIO_PT_shared_storage_panel(Panel):
+    bl_label = "Shared Text Storage"
+    bl_idname = "PBRAUDIO_PT_shared_storage_panel"
+    bl_space_type = 'PROPERTIES'
+    bl_region_type = 'WINDOW'
+    bl_context = "output"
+    bl_parent_id = "PBRAUDIO_PT_storage_panel"
+    bl_options = {'DEFAULT_CLOSED'}
+
+    def draw(self, context):
+        layout = self.layout
+        layout.use_property_split = True
+        layout.use_property_decorate = False  # No animation.
+    
+        scene = context.scene
+        shared_storage = scene.pbraudio_shared_storage
+
+        # Shared Text Storage parameters
+        layout.prop(shared_storage, "shared_path")
+
+classes.append(PBRAUDIO_PT_shared_storage_panel)
 
 class PBRAUDIO_PT_metadata_panel(Panel):
     """Panel for pbrAudio Frame Range settings"""

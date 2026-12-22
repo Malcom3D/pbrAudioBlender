@@ -64,7 +64,7 @@ class PBRAudioStorageProperties(PropertyGroup):
         name="Root path",
         description="Backend root path",
         subtype='FILE_PATH',
-        default='storage',
+        default='AudioStorage',
         options={'PATH_SUPPORTS_BLEND_RELATIVE', 'ANIMATABLE'}
     )
 
@@ -120,11 +120,14 @@ class PBRAudioStorageProperties(PropertyGroup):
         default=''
     )
 
+classes.append(PBRAudioStorageProperties)
+
+class PBRAudioKleptoStorageProperties(PropertyGroup):
     klepto_path: StringProperty(
         name="Klepto path",
         description="Root path of EntityStore backed by klepto",
         subtype='FILE_PATH',
-        default='entity_store',
+        default='EntityStore',
         options={'PATH_SUPPORTS_BLEND_RELATIVE', 'ANIMATABLE'}
     )
 
@@ -168,4 +171,14 @@ class PBRAudioStorageProperties(PropertyGroup):
         default=True
     )
 
+classes.append(PBRAudioKleptoStorageProperties)
+
+class PBRAudioSharedStorageProperties(PropertyGroup):
+    shared_path: StringProperty(
+        name="Root path",
+        description="Backend root path",
+        subtype='FILE_PATH',
+        default='SharedStorage',
+        options={'PATH_SUPPORTS_BLEND_RELATIVE', 'ANIMATABLE'}
+    )   
 classes.append(PBRAudioStorageProperties)

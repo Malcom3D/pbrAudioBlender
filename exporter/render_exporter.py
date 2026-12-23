@@ -332,6 +332,7 @@ class RenderExporter:
                         acoustic_shader = self.traverse_node_tree(node, 'world')
                         break
         
+        remove_key(acoustic_shader, "type")
         return acoustic_shader
     
     def get_acoustic_properties_from_material(self, obj):
@@ -359,6 +360,7 @@ class RenderExporter:
                     acoustic_shader = self.traverse_node_tree(node, 'empty')
                     break
         
+        remove_key(acoustic_shader, "type")
         return acoustic_shader
     
     def traverse_node_tree(self, node, node_type):

@@ -121,7 +121,8 @@ class RenderExporter:
             "number_of_rays": self.scene.pbraudiorender.number_of_rays,
             "direction_seed": self.scene.pbraudiorender.direction_seed,
             "bands_per_octave": self.scene.pbraudiorender.bands_per_octave,
-            "view_ray": True
+            "view_ray": True,
+            "debug": True
         }
 
         # Ambisonic render path
@@ -525,21 +526,35 @@ class RenderExporter:
             return objects_inside
 
         domain_name = self.config["acoustic_domain"].get("name", "")
+
+        start_frame = self.scene.frame_start
+        end_frame = self.scene.frame_end
         
         for obj in objects:
             # Skip the domain object itself
             if obj.name == domain_name:
                 continue
-                
-            if obj_type == 'mesh':
-                if self.is_mesh_inside_domain(obj, domain_vertices, check_partial):
-                    objects_inside.append(obj)
-            else:
-                # For empties, check only the location
-                world_location = obj.matrix_world.translation
-                if self.is_point_inside_domain(world_location, domain_vertices):
-                    objects_inside.append(obj)
-        
+            for frame in range(start_frame, end_frame + 1):
+                self.scene.frame_set(frame)
+
+                # Force depsgraph update after frame change
+                depsgraph = self.depsgraph
+                depsgraph.update()
+                eval_obj = obj.evaluated_get(depsgraph)
+
+                if obj_type == 'mesh':
+                    if self.is_mesh_inside_domain(eval_obj, domain_vertices, check_partial):
+                        objects_inside.append(obj)
+                        break
+                else:
+                    # For empties, check only the location
+                    world_location = eval_obj.matrix_world.translation.copy()
+                    if self.is_point_inside_domain(world_location, domain_vertices):
+                        objects_inside.append(obj)
+                        break
+
+        self.scene.frame_set(current_frame)
+        depsgraph.update()
         return objects_inside
 
     def is_mesh_intersecting_domain(self, obj, domain_vertices):

@@ -117,7 +117,7 @@ class PBRAudioRenderEngine(RenderEngine):
         """
         Run the external acoustic rendering engine.
         """
-        print('_run_external_engine: ', config_file)
+        print('_run_external_engine: ', 'frame_start', frame_start, 'frame_end', frame_end, 'frame_current', frame_current, config_file)
 
         self.report({'INFO'}, f"Starting acoustic rendering engine...")
         self.report({'INFO'}, f"Config: {config_file}")
@@ -127,9 +127,11 @@ class PBRAudioRenderEngine(RenderEngine):
 
         # Start the acoustic render process
         try: 
+            # relative frame_idx
+            frame_idx = frame_current - frame_start
             entity_manager = EntityManager(config_file)
             acoustic_engine = AcousticEngine(entity_manager)
-            acoustic_engine._compute_frame(frame_current)
+            acoustic_engine._compute_frame(frame_idx) # always 0 because export one frame at time - align with python rendering sequence of frame_idx
     
             # Post process at last frame
             config = entity_manager.get('config')

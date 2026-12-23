@@ -529,6 +529,7 @@ class RenderExporter:
 
         start_frame = self.scene.frame_start
         end_frame = self.scene.frame_end
+        current_frame = self.scene.frame_current
         
         for obj in objects:
             # Skip the domain object itself

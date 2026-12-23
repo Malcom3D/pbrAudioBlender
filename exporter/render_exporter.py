@@ -554,7 +554,7 @@ class RenderExporter:
                         break
 
         self.scene.frame_set(current_frame)
-        depsgraph.update()
+        self.depsgraph.update()
         return objects_inside
 
     def is_mesh_intersecting_domain(self, obj, domain_vertices):

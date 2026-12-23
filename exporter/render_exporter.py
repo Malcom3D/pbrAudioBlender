@@ -146,9 +146,9 @@ class RenderExporter:
     def get_storage_config(self):
         """Get storage configuration"""
         storage = {}
-        storage['audio_storage'] = self.get_audiostorage_config(self.scene)
-        storage['shared_storage'] = self.get_sharedstorage_config(self.scene)
-        storage['klepto_storage'] = self.get_kleptostorage_config(self.scene)
+        storage['audio_storage'] = self.get_audiostorage_config()
+        storage['shared_storage'] = self.get_sharedstorage_config()
+        storage['klepto_storage'] = self.get_kleptostorage_config()
 
         return storage
 
@@ -169,22 +169,22 @@ class RenderExporter:
 
         return audio_storage
 
-    def get_sharedstorage_config(self, scene):
+    def get_sharedstorage_config(self):
         """Get shared text storage configuration"""
         shared_storage = {}
         shared_storage['shared_path'] = f"{self.cache_path}/{self.scene.pbraudio_shared_storage.shared_path}"
         return shared_storage
 
-    def get_kleptostorage_config(self, scene):
+    def get_kleptostorage_config(self):
         """Get klepto storage configuration"""
         klepto_storage = {}
-        klepto_storage['root_path'] = f"{self.root_path}/{scene.pbraudio_klepto_storage.klepto_path}"
-        klepto_storage['archive_kind'] = scene.pbraudio_klepto_storage.klepto_archive_kind
-        klepto_storage['cached'] = scene.pbraudio_klepto_storage.klepto_cached
-        klepto_storage['compress'] = scene.pbraudio_klepto_storage.klepto_compress
-        klepto_storage['use_numba_packing'] = scene.pbraudio_klepto_storage.klepto_use_numba_packing
-        klepto_storage['numba_min_bytes'] = 1 << scene.pbraudio_klepto_storage.klepto_numba_min_bytes
-        klepto_storage['fsync'] = scene.pbraudio_klepto_storage.klepto_fsync
+        klepto_storage['root_path'] = f"{self.root_path}/{self.scene.pbraudio_klepto_storage.klepto_path}"
+        klepto_storage['archive_kind'] = self.scene.pbraudio_klepto_storage.klepto_archive_kind
+        klepto_storage['cached'] = self.scene.pbraudio_klepto_storage.klepto_cached
+        klepto_storage['compress'] = self.scene.pbraudio_klepto_storage.klepto_compress
+        klepto_storage['use_numba_packing'] = self.scene.pbraudio_klepto_storage.klepto_use_numba_packing
+        klepto_storage['numba_min_bytes'] = 1 << self.scene.pbraudio_klepto_storage.klepto_numba_min_bytes
+        klepto_storage['fsync'] = self.scene.pbraudio_klepto_storage.klepto_fsync
 
         return klepto_storage
     

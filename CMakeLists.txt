@@ -533,8 +533,8 @@ ExternalProject_Add(
 ExternalProject_Add(
     pygments
     PREFIX "blender"
-    URL    https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl
-    URL_HASH SHA256=2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9
+    URL    https://files.pythonhosted.org/packages/1e/69/7571ad1e4f4bc84a53d917d18e4cf0b75c2c71b2ee5baeb44637a91c47f6/pygments-2.21.1-py3-none-any.whl
+    URL_HASH SHA256=25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6
     BUILD_ALWAYS OFF
     DOWNLOAD_DIR "${EXTERNAL_DOWNLOAD_DIR}"
     DOWNLOAD_NO_EXTRACT ON

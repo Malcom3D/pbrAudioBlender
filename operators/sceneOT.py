@@ -510,6 +510,7 @@ class PBRAUDIO_OT_clear_coll_cache(Operator):
                 em = EntityManager(config_file)
                 storage_engine = StorageEngine(em)
                 storage_engine.delete(f'/{collision_collection.name}')
+                storage_engine._backend.del_schema(collection=collision_collection.name)
                 em.close()
    
             # Remove collision cache dir

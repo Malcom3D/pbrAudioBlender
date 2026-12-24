@@ -550,6 +550,7 @@ class RenderExporter:
                 else:
                     # For empties, check only the location
                     world_location = eval_obj.matrix_world.translation.copy()
+                    print('obj_name', obj.name, 'world_location', world_location)
                     if self.is_point_inside_domain(world_location, domain_vertices):
                         objects_inside.append(obj)
                         break
@@ -845,8 +846,10 @@ class RenderExporter:
         
         for frame in range(start_frame, end_frame + 1):
             self.scene.frame_set(frame)
-            depsgraph = bpy.context.evaluated_depsgraph_get()
-            
+#            depsgraph = bpy.context.evaluated_depsgraph_get()
+            depsgraph = self.depsgraph
+            depsgraph.update()
+
             pose = self.get_object_pose(obj, depsgraph)
             locations.append(pose['location'])
             rotations.append(pose['rotation'])
@@ -907,7 +910,9 @@ class RenderExporter:
         if is_static:
             # Export single frame for static object
             self.scene.frame_set(start_frame)
-            depsgraph = bpy.context.evaluated_depsgraph_get()
+#            depsgraph = bpy.context.evaluated_depsgraph_get()
+            depsgraph = self.depsgraph
+            depsgraph.update()
             mesh_data = self.export_mesh_frame(obj, depsgraph)
             
             output_file = os.path.join(obj_dir, f"{name}.npz")
@@ -916,7 +921,9 @@ class RenderExporter:
             # Export all frames for animated object
             for frame in range(start_frame, end_frame + 1):
                 self.scene.frame_set(frame)
-                depsgraph = bpy.context.evaluated_depsgraph_get()
+#                depsgraph = bpy.context.evaluated_depsgraph_get()
+                depsgraph = self.depsgraph
+                depsgraph.update()
                 mesh_data = self.export_mesh_frame(obj, depsgraph)
                 
                 output_file = os.path.join(obj_dir, f"{name}_{frame:05d}.npz")
@@ -995,7 +1002,9 @@ class RenderExporter:
         """Validate mesh is watertight and has volume"""
         # Export a sample frame to check
         self.scene.frame_set(self.scene.frame_start)
-        depsgraph = bpy.context.evaluated_depsgraph_get()
+#        depsgraph = bpy.context.evaluated_depsgraph_get()
+        depsgraph = self.depsgraph
+        depsgraph.update()
         mesh_data = self.export_mesh_frame(obj, depsgraph)
         
         quest_mesh = trimesh.Trimesh(
@@ -1055,7 +1064,9 @@ class RenderExporter:
         current_frame = self.scene.frame_current
         self.scene.frame_set(1)
         # Get evaluated object (for modifiers and animation)
-        depsgraph = bpy.context.evaluated_depsgraph_get()
+#        depsgraph = bpy.context.evaluated_depsgraph_get()
+        depsgraph = self.depsgraph
+        depsgraph.update()
         eval_obj = obj.evaluated_get(depsgraph)
         mesh = eval_obj.to_mesh()
 
@@ -1066,6 +1077,7 @@ class RenderExporter:
 
         eval_obj.to_mesh_clear()
         self.scene.frame_set(current_frame)
+        depsgraph.update()
 
         hash_input.append(verts_local.tolist())
 
@@ -1173,7 +1185,9 @@ class RenderExporter:
         
         for frame in range(start_frame, end_frame + 1):
             self.scene.frame_set(frame)
-            depsgraph = bpy.context.evaluated_depsgraph_get()
+#            depsgraph = bpy.context.evaluated_depsgraph_get()
+            depsgraph = self.depsgraph
+            depsgraph.update()
             
             pose = self.get_empty_pose(empty, depsgraph)
             locations.append(pose['location'])

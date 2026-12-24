@@ -11,6 +11,19 @@ set(EXTERNAL_DOWNLOAD_DIR "${CMAKE_SOURCE_DIR}/downloads" CACHE PATH "Directory 
 
 include(ExternalProject)
 ExternalProject_Add(
+    dearpygui
+    PREFIX "blender"
+    URL    https://files.pythonhosted.org/packages/31/7d/b2b26e75437a6173e44a89a816d5f1df76537ca2f4b3206a2a787ac9d479/dearpygui-2.3.1-cp311-cp311-manylinux1_x86_64.whl
+    URL_HASH SHA256=686423b4f8a30aaf57f1044ec4e3b087beb9cc9b25be812cf92f4e7feff44fd6
+    BUILD_ALWAYS OFF
+    DOWNLOAD_DIR "${EXTERNAL_DOWNLOAD_DIR}"
+    DOWNLOAD_NO_EXTRACT ON
+    DOWNLOAD_NO_PROGRESS ON
+    BUILD_COMMAND cmake -E echo "Skipping build step."
+    INSTALL_COMMAND cmake -E echo "Skipping install step."
+    CONFIGURE_COMMAND cmake -E echo "Skipping configure step."
+)
+ExternalProject_Add(
     sounddevice
     PREFIX "blender"
     URL    https://files.pythonhosted.org/packages/72/1f/62eef605172bddc1017508469a12f75bc7c4194ece35c734f822795f53b1/sounddevice-0.5.6-py3-none-any.whl
@@ -859,6 +872,7 @@ ExternalProject_Add(
 # Make a .zip-file which can be installed into Blender
 if (NOT WIN32)
   add_custom_target (blender 
+    DEPENDS dearpygui
     DEPENDS sounddevice
     DEPENDS minihost
     DEPENDS dill
@@ -927,6 +941,7 @@ if (NOT WIN32)
     DEPENDS google_crc32c
 )
 
+add_dependencies(blender dearpygui)
 add_dependencies(blender sounddevice)
 add_dependencies(blender minihost)
 add_dependencies(blender dill)

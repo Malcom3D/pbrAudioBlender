@@ -109,7 +109,7 @@ class RenderExporter:
             "fps": self.scene.render.fps,
             "fps_base": self.scene.render.fps_base,
             "subframes": 1,
-            "total_frames": 1 + self.scene.frame_end - self.scene.frame_start,
+            "total_frames": self.scene.frame_end - self.scene.frame_start,
             "start_frame": self.scene.frame_start,
             "current_frame": self.scene.frame_current,
             "end_frame": self.scene.frame_end,

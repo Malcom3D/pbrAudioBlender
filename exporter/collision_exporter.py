@@ -62,7 +62,7 @@ class CollisionExporter:
         system["fps"] = scene.render.fps
         system["fps_base"] = scene.render.fps_base
         system["subframes"] = 1
-        system["total_frames"] = 1 + scene.frame_end - scene.frame_start
+        system["total_frames"] = scene.frame_end - scene.frame_start
         system["start_frame"] = scene.frame_start
         system["end_frame"] = scene.frame_end
         system["modal_modes"] = scene.pbraudio.modal_modes

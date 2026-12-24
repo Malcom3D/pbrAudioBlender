@@ -113,11 +113,11 @@ class PBRAudioRenderEngine(RenderEngine):
         self._is_rendering = False
 #        self._cleanup_processes()
     
-    def _run_external_engine(self, config_file, output_dir, frame_start, frame_end, frame_current):
+    def _run_external_engine(self, scene, config_file, output_dir, frame_start, frame_end, frame_current):
         """
         Run the external acoustic rendering engine.
         """
-        print('_run_external_engine: ', 'frame_start', frame_start, 'frame_end', frame_end, 'frame_current', frame_current, config_file)
+        print('_run_external_engine: ', 'scene.frame_start', scene.frame_start, 'scene.frame_end', scene.frame_end, 'frame_current', frame_current, config_file)
 
         self.report({'INFO'}, f"Starting acoustic rendering engine...")
         self.report({'INFO'}, f"Config: {config_file}")
@@ -128,7 +128,8 @@ class PBRAudioRenderEngine(RenderEngine):
         # Start the acoustic render process
         try: 
             # relative frame_idx
-            frame_idx = frame_current - 1
+            frame_idx = frame_current - scene.frame_start
+            print('_run_external_engine: ', 'frame_idx', frame_idx)
             entity_manager = EntityManager(config_file)
             acoustic_engine = AcousticEngine(entity_manager)
             acoustic_engine._compute_frame(frame_idx) # align with python rendering sequence of frame_idx
@@ -260,7 +261,7 @@ class PBRAudioRenderEngine(RenderEngine):
                 scene.frame_set(frame)
                 
                 # Launch the audio render process for the current frame
-                engine_success = self._run_external_engine(config_file, output_dir, frame_start, frame_end, frame)
+                engine_success = self._run_external_engine(scene, config_file, output_dir, frame_start, frame_end, frame)
 
                 if engine_success:
                     self.report({'INFO'}, "Acoustic rendering completed successfully!")

@@ -109,7 +109,7 @@ wheels = [
    "./downloads/minihost-0.11.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
    "./downloads/sounddevice-0.5.6-py3-none-any.whl",
    "./downloads/dearpygui-2.3.1-cp311-cp311-manylinux1_x86_64.whl",
-   "./wheels/pbraudiorender-0.3.0.post1.dev325-py3-none-any.whl",
+   "./wheels/pbraudiorender-0.3.0.post1.dev326-py3-none-any.whl",
    "./wheels/embreex-4.4.0-cp311-cp311-linux_x86_64.whl",
 ]
 

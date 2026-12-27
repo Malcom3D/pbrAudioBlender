@@ -11,6 +11,19 @@ set(EXTERNAL_DOWNLOAD_DIR "${CMAKE_SOURCE_DIR}/downloads" CACHE PATH "Directory 
 
 include(ExternalProject)
 ExternalProject_Add(
+    manifold3d
+    PREFIX "blender"
+    URL    https://files.pythonhosted.org/packages/d0/8c/87ca5b1b63108ee4fc052ae0890babdbcbac1120e8f88c5e9b367c237cd9/manifold3d-4.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+    URL_HASH SHA256=33ac32976c20fb5df796f10fa7f1b36fd8061cc72e198ad9081edb7e3df1cd34
+    BUILD_ALWAYS OFF
+    DOWNLOAD_DIR "${EXTERNAL_DOWNLOAD_DIR}"
+    DOWNLOAD_NO_EXTRACT ON
+    DOWNLOAD_NO_PROGRESS ON
+    BUILD_COMMAND cmake -E echo "Skipping build step."
+    INSTALL_COMMAND cmake -E echo "Skipping install step."
+    CONFIGURE_COMMAND cmake -E echo "Skipping configure step."
+)
+ExternalProject_Add(
     dearpygui
     PREFIX "blender"
     URL    https://files.pythonhosted.org/packages/31/7d/b2b26e75437a6173e44a89a816d5f1df76537ca2f4b3206a2a787ac9d479/dearpygui-2.3.1-cp311-cp311-manylinux1_x86_64.whl
@@ -873,6 +886,7 @@ ExternalProject_Add(
 if (NOT WIN32)
   add_custom_target (blender 
     DEPENDS dearpygui
+    DEPENDS manifold3d
     DEPENDS sounddevice
     DEPENDS minihost
     DEPENDS dill
@@ -942,6 +956,7 @@ if (NOT WIN32)
 )
 
 add_dependencies(blender dearpygui)
+add_dependencies(blender manifold3d)
 add_dependencies(blender sounddevice)
 add_dependencies(blender minihost)
 add_dependencies(blender dill)

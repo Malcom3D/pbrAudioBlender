@@ -90,6 +90,10 @@ def pbrAudio_physics(config_file: str, status_file: str):
     with open(status_file, 'w') as f:
         f.write("100")
 
+    entity_manager.dump()      # delta flush
+    # Optional: shrink hot cache between phases
+    entity_manager._hot.clear()
+
     return {"processed": True}
 
 @run_async
@@ -103,6 +107,10 @@ def pbrAudio_prebake(config_file: str, status_file: str):
     # Write completion status
     with open(status_file, 'w') as f:
         f.write("100")
+
+    entity_manager.dump()      # delta flush
+    # Optional: shrink hot cache between phases
+    entity_manager._hot.clear()
 
     return {"processed": True}
 
@@ -118,6 +126,10 @@ def pbrAudio_bake(config_file: str, status_file: str):
     with open(status_file, 'w') as f:
         f.write("100")
 
+    entity_manager.dump()      # delta flush
+    # Optional: shrink hot cache between phases
+    entity_manager._hot.clear()
+
     return {"processed": True}
 
 @run_async
@@ -131,6 +143,10 @@ def pbrAudio_fracture(config_file: str, status_file: str):
     # Write completion status
     with open(status_file, 'w') as f:
         f.write("100")
+
+    entity_manager.dump()      # delta flush
+    # Optional: shrink hot cache between phases
+    entity_manager._hot.clear()
 
     return {"processed": True}
 

@@ -142,6 +142,10 @@ class PBRAudioRenderEngine(RenderEngine):
                 if not config.system.output_format == 'AMBISONIC':
                     acoustic_engine._renderer()
 
+            entity_manager.dump()      # delta flush
+            # Optional: shrink hot cache between phases
+            entity_manager._hot.clear()
+
             # Update progress
             status_file = f"{output_dir}/render_progress"
             progress = (frame_current - frame_start + 1) / config.system.total_frames

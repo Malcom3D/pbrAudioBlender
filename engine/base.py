@@ -352,7 +352,8 @@ class PBRAudioRenderEngine(RenderEngine):
         
         # Start new render
         self.report({'INFO'}, "pbrAudio: render() function")
-        self._render_thread_func(depsgraph, scene, frame, frame, frame)
+#        self._render_thread_func(depsgraph, scene, frame, frame, frame)
+        self._render_thread_func(depsgraph, scene, scene.frame_start, scene.frame_end, scene.frame_current)
         
         self.report({'INFO'}, "pbrAudio: Render completed")
     

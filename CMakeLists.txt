@@ -819,8 +819,8 @@ ExternalProject_Add(
 ExternalProject_Add(
     pycparser
     PREFIX "blender"
-    URL    https://files.pythonhosted.org/packages/0c/c3/44f3fbbfa403ea2a7c779186dc20772604442dde72947e7d01069cbe98e3/pycparser-3.0-py3-none-any.whl
-    URL_HASH SHA256=b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992
+    URL    https://files.pythonhosted.org/packages/cc/88/e9432f1d81b57f103f0e83fe3885d095a3aea1ca4fc361f2411bbf0e3b58/pycparser-3.13-py3-none-any.whl
+    URL_HASH SHA256=45f3f62c019d9db141bffdf06f487b8c9407ba655e03e2718ef4e7f9b53b71d0
     BUILD_ALWAYS OFF
     DOWNLOAD_DIR "${EXTERNAL_DOWNLOAD_DIR}"
     DOWNLOAD_NO_EXTRACT ON

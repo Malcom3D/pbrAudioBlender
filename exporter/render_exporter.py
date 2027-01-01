@@ -1055,6 +1055,15 @@ class RenderExporter:
 
     def compute_object_hash(self, obj):
         """Compute a unique hash of the object"""
+        # try to early exit for children ObjectSource
+        if len(obj.pbraudio.hash) > 0:
+            children = obj.children
+            for child in children:
+                if child.pbraudio.source_type == 'OBJECT' and not obj.pbraudio.hash == child.pbraudio.hash:
+                    break
+            # all ObjectSource hash == obj.pbraudio.hash
+            return obj.pbraudio.hash
+
         hash_input = []
 
         # Include object name
